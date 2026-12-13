@@ -201,16 +201,16 @@
     .variant-group { display: grid; gap: 6px; }
     .variant-group label { font-size: 0.84rem; font-weight: 700; }
 
-    /* Pago Móvil Box */
+    /* Pago Móvil Box - Un solo botón de copiar */
     .pm-box {
       background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px;
       padding: 14px; display: grid; gap: 10px;
     }
-    .pm-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      background: #fff; border: 1px solid #dcfce7; border-radius: 10px; padding: 8px 12px;
-      font-size: 0.88rem;
+    .pm-summary {
+      background: #fff; border: 1px solid #dcfce7; border-radius: 10px; padding: 10px 12px;
+      font-size: 0.88rem; display: grid; gap: 4px;
     }
+    .pm-copy-single { width: 100%; justify-content: center; padding: 11px 14px; font-size: 0.92rem; }
     .pm-note { font-size: 0.78rem; color: #166534; }
 
     .cart-item {
@@ -330,29 +330,21 @@
         </div>
 
         <div class="pm-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-            <strong style="font-size:0.95rem; color:#14532d;">Datos Pago Móvil — Alto Criterio Shop</strong>
-            <button type="button" class="btn btn-accent btn-sm" onclick="copyFullPagoMovil()">Copiar todo + monto</button>
+          <strong style="font-size:0.95rem; color:#14532d;">Realiza tu Pago Móvil a:</strong>
+
+          <div class="pm-summary">
+            <div><strong>Banco:</strong> (0102) Banco de Venezuela</div>
+            <div><strong>Cédula:</strong> 30565501</div>
+            <div><strong>Teléfono:</strong> 0412 779 45 39</div>
+            <div><strong>Monto:</strong> <span id="pmAmountLabel">$0.00</span></div>
           </div>
 
-          <div class="pm-row">
-            <span><strong>Banco:</strong> (0102) Banco de Venezuela</span>
-            <button type="button" class="btn btn-outline btn-sm" onclick="copyText('0102 Banco de Venezuela', 'Banco copiado')">Copiar</button>
-          </div>
-          <div class="pm-row">
-            <span><strong>Cédula:</strong> 30565501</span>
-            <button type="button" class="btn btn-outline btn-sm" onclick="copyText('30565501', 'Cédula copiada')">Copiar</button>
-          </div>
-          <div class="pm-row">
-            <span><strong>Teléfono:</strong> 0412 779 45 39</span>
-            <button type="button" class="btn btn-outline btn-sm" onclick="copyText('04127794539', 'Teléfono copiado')">Copiar</button>
-          </div>
-          <div class="pm-row">
-            <span><strong>Monto:</strong> <span id="pmAmountLabel">$0.00</span></span>
-            <button type="button" class="btn btn-outline btn-sm" onclick="copyAmountOnly()">Copiar monto</button>
-          </div>
+          <button type="button" class="btn btn-accent pm-copy-single" onclick="copyFullPagoMovil()">
+            Copiar todos los datos
+          </button>
+
           <p class="pm-note">
-            Toca <strong>Copiar todo + monto</strong> y pégalo en tu app del banco para tener banco, cédula, teléfono y monto a la mano.
+            Un solo toque copia banco, cédula, teléfono y monto. Luego pégalo donde lo necesites en tu app bancaria.
           </p>
         </div>
 
@@ -710,20 +702,15 @@
       showToast(message);
     }
 
-    function copyAmountOnly() {
-      const amount = `$${getCartTotal().toFixed(2)}`;
-      copyText(amount, `Monto ${amount} copiado`);
-    }
-
     function copyFullPagoMovil() {
       const amount = `$${getCartTotal().toFixed(2)}`;
       const bundle = [
         `Banco: ${PAGO_MOVIL_DATA.banco}`,
         `Cédula: ${PAGO_MOVIL_DATA.cedula}`,
         `Teléfono: ${PAGO_MOVIL_DATA.telefono}`,
-        `Monto a pagar: ${amount}`
+        `Monto: ${amount}`
       ].join("\n");
-      copyText(bundle, "Datos de Pago Móvil y monto copiados");
+      copyText(bundle, "Todos los datos copiados");
     }
 
     function handleReceiptChange(event) {
