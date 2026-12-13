@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tienda Moderna — Colecciones & Pagos</title>
+    <style>
+        :root {
+            --bg: #f5f7fb;
+            --card: #ffffff;
+            --dark: #0f172a;
+            --dark-2: #1e293b;
+            --text: #0f172a;
+            --muted: #64748b;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --accent: #16a34a;
+            --accent-hover: #15803d;
+            --danger: #dc2626;
+            --border: #e2e8f0;
+            --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.45;
+            overflow-x: hidden;
+        }
+
+        /* Confetti canvas */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+            display: none;
+        }
+
+        /* Header */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(8px);
+            color: #fff;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 14px 16px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+
+        .brand-badge {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #2563eb, #16a34a);
+            display: grid;
+            place-items: center;
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .brand-title {
+            margin: 0;
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .brand-sub {
+            margin: 0;
+            font-size: 0.78rem;
+            color: #94a3b8;
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-success {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-success:hover {
+            background: var(--accent-hover);
+        }
+
+        .btn-outline {
+            background: #fff;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-outline:hover {
+            background: #f8fafc;
+        }
+
+        .btn-danger-soft {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .user-pill {
+            background: rgba(22, 163, 74, 0.18);
+            color: #86efac;
+            border: 1px solid rgba(134, 239, 172, 0.3);
+            padding: 6px 10px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Hero */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 16px 56px;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, var(--dark) 0%, var(--dark-2) 100%);
+            color: #fff;
+            border-radius: 18px;
+            padding: 24px;
+            margin-bottom: 22px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .hero-tag {
+            display: inline-block;
+            width: fit-content;
+            background: rgba(37, 99, 235, 0.25);
+            color: #93c5fd;
+            border: 1px solid rgba(147, 197, 253, 0.35);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .hero h2 {
+            margin: 0;
+            font-size: 1.5rem;
+        }
+
+        .hero p {
+            margin: 0;
+            color: #cbd5e1;
+            font-size: 0.94rem;
+            max-width: 720px;
+        }
+
+        /* Search & Filters */
+        .toolbar {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            box-shadow: var(--shadow);
+            margin-bottom: 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.98rem;
+            background: #f8fafc;
+        }
+
+        .search-input:focus {
+            outline: 2px solid var(--primary);
+            background: #fff;
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .chip {
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            color: var(--text);
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .chip.active {
+            background: var(--dark);
+            color: #fff;
+            border-color: var(--dark);
+        }
+
+        /* Catalog Grid */
+        .section-title {
+            margin: 0 0 14px;
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+            gap: 18px;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.16s ease, box-shadow 0.16s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+        }
+
+        .card-img-wrap {
+            position: relative;
+            height: 210px;
+            background: #e2e8f0;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .card-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .collection-pill {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(15, 23, 42, 0.82);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+        }
+
+        .variants-pill {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: rgba(37, 99, 235, 0.92);
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.74rem;
+            font-weight: 700;
+        }
+
+        .card-body {
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .card-cat {
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .card-title {
+            margin: 4px 0 6px;
+            font-size: 1.08rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .card-desc {
+            margin: 0;
+            font-size: 0.88rem;
+            color: var(--muted);
+        }
+
+        .card-bottom {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding-top: 8px;
+            border-top: 1px solid #f1f5f9;
+        }
+
+        .price {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: var(--dark);
+        }
+
+        .price span {
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: var(--muted);
+        }
+
+        /* Cart Section */
+        .cart-section {
+            margin-top: 32px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .cart-empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 24px 10px;
+        }
+
+        .cart-item {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .cart-item-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            min-width: 210px;
+        }
+
+        .cart-thumb {
+            width: 56px;
+            height: 56px;
+            border-radius: 10px;
+            object-fit: cover;
+            background: #e2e8f0;
+        }
+
+        .cart-qty {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .qty-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .cart-footer {
+            margin-top: 18px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+        }
+
+        .total-box {
+            font-size: 1.25rem;
+            font-weight: 800;
+        }
+
+        /* Modals */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(3px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal {
+            width: 100%;
+            max-width: 780px;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: #fff;
+            border-radius: 18px;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+            padding: 20px;
+            position: relative;
+        }
+
+        .modal-sm {
+            max-width: 460px;
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 16px;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.2rem;
+        }
+
+        .close-btn {
+            border: none;
+            background: #f1f5f9;
+            color: var(--text);
+            width: 34px;
+            height: 34px;
+            border-radius: 999px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .variants-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .variant-card {
+            border: 2px solid var(--border);
+            border-radius: 14px;
+            padding: 10px;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background 0.15s ease;
+            background: #fff;
+        }
+
+        .variant-card.selected {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .variant-card img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            background: #e2e8f0;
+        }
+
+        .variant-name {
+            font-weight: 700;
+            font-size: 0.94rem;
+            margin: 0 0 4px;
+        }
+
+        .variant-price {
+            font-weight: 800;
+            color: var(--primary);
+            font-size: 0.95rem;
+        }
+
+        .sizes-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 10px 0 18px;
+        }
+
+        .size-btn {
+            padding: 7px 13px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #fff;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .size-btn.active {
+            background: var(--dark);
+            color: #fff;
+            border-color: var(--dark);
+        }
+
+        /* Forms & Payment */
+        .form-group {
+            margin-bottom: 13px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.86rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 0.95rem;
+        }
+
+        .payment-methods {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .pm-btn {
+            border: 2px solid var(--border);
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 10px 8px;
+            font-weight: 700;
+            font-size: 0.86rem;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .pm-btn.active {
+            border-color: var(--primary);
+            background: #eff6ff;
+            color: var(--primary);
+        }
+
+        .payment-details-box {
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 14px;
+            font-size: 0.9rem;
+        }
+
+        .payment-details-box p {
+            margin: 4px 0;
+        }
+
+        .receipt-preview {
+            margin-top: 10px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            display: none;
+        }
+
+        .receipt-preview img {
+            width: 100%;
+            max-height: 220px;
+            object-fit: contain;
+            background: #0f172a;
+            display: block;
+        }
+
+        .error-text {
+            color: var(--danger);
+            font-size: 0.84rem;
+            font-weight: 600;
+            margin-top: 6px;
+            display: none;
+        }
+
+        .success-celebration {
+            text-align: center;
+            padding: 14px 6px;
+        }
+
+        .success-badge {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 12px;
+            border-radius: 999px;
+            background: #dcfce7;
+            color: #15803d;
+            display: grid;
+            place-items: center;
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .success-title {
+            margin: 0 0 8px;
+            font-size: 1.45rem;
+            color: #15803d;
+        }
+
+        @media (max-width: 520px) {
+            .payment-methods {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <header>
+        <div class="header-inner">
+            <div class="brand" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })">
+                <div class="brand-badge">TM</div>
+                <div>
+                    <h1 class="brand-title">Tienda Moderna</h1>
+                    <p class="brand-sub">Colecciones · Registro · Pago Móvil, PayPal y Binance</p>
+                </div>
+            </div>
+
+            <div class="header-actions">
+                <span id="user-status-pill" class="user-pill" style="display: none;"></span>
+                <button id="btn-open-auth" class="btn btn-ghost" onclick="openAuthModal()">
+                    👤 Registrarse / Iniciar sesión
+                </button>
+                <button class="btn btn-primary" onclick="scrollToCart()">
+                    🛒 Carrito (<span id="cart-count">0</span>)
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <span class="hero-tag">NUEVA TEMPORADA · COLECCIONES EXCLUSIVAS</span>
+            <h2>Elige tu colección, personaliza tu variante y paga fácil</h2>
+            <p>
+                Toca cualquier colección (como <strong>Colección Star Wars</strong>) para ver sus distintos diseños y tallas.
+                Regístrate en segundos, sube tu comprobante de <strong>Pago Móvil</strong>, <strong>PayPal</strong> o <strong>Binance</strong> y confirma tu pedido.
+            </p>
+        </section>
+
+        <section class="toolbar">
+            <input
+                type="search"
+                id="search-input"
+                class="search-input"
+                placeholder="Buscar colecciones o productos (ej. Star Wars, franela, zapatillas, reloj)..."
+                oninput="renderCatalog()"
+            >
+            <div class="chips" id="category-chips">
+                <button class="chip active" data-cat="Todos" onclick="setCategory('Todos', this)">Todos</button>
+                <button class="chip" data-cat="Franelas" onclick="setCategory('Franelas', this)">Franelas</button>
+                <button class="chip" data-cat="Calzado" onclick="setCategory('Calzado', this)">Calzado</button>
+                <button class="chip" data-cat="Accesorios" onclick="setCategory('Accesorios', this)">Accesorios</button>
+            </div>
+        </section>
+
+        <h3 class="section-title">Colecciones y Productos</h3>
+        <div class="grid" id="catalog-grid"></div>
+
+        <!-- Cart -->
+        <section id="cart-section" class="cart-section">
+            <div class="modal-header" style="margin-bottom: 10px;">
+                <h3>🛍️ Tu Carrito de Compras</h3>
+                <button class="btn btn-outline" onclick="clearCart()">Vaciar carrito</button>
+            </div>
+
+            <div id="cart-items"></div>
+
+            <div class="cart-footer">
+                <div class="total-box">Total: $<span id="cart-total">0.00</span></div>
+                <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+                    <button class="btn btn-success" onclick="startCheckout()">
+                        Continuar al pago →
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 1. Collection & Variants Modal -->
+    <div id="collection-modal" class="modal-backdrop" onclick="backdropClose(event, 'collection-modal')">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="col-modal-title">Colección</h3>
+                <button class="close-btn" onclick="closeModal('collection-modal')">✕</button>
+            </div>
+            <p id="col-modal-desc" style="color: var(--muted); margin-top: 0;"></p>
+
+            <div style="font-weight: 700; margin-bottom: 8px;">1. Selecciona un diseño / variante:</div>
+            <div class="variants-grid" id="col-variants-grid"></div>
+
+            <div id="col-sizes-wrap">
+                <div style="font-weight: 700; margin-bottom: 6px;">2. Selecciona tu talla:</div>
+                <div class="sizes-row" id="col-sizes-row"></div>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--border);">
+                <div>
+                    <div style="font-size: 0.82rem; color: var(--muted);">Seleccionado: <strong id="col-selected-label">-</strong></div>
+                    <div style="font-size: 1.25rem; font-weight: 800;">$<span id="col-selected-price">0.00</span></div>
+                </div>
+                <button class="btn btn-success" onclick="addSelectedVariantToCart()">
+                    Agregar variante al carrito
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. Register / Login Modal -->
+    <div id="auth-modal" class="modal-backdrop" onclick="backdropClose(event, 'auth-modal')">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h3>👤 Registro de Cliente</h3>
+                <button class="close-btn" onclick="closeModal('auth-modal')">✕</button>
+            </div>
+            <p style="font-size: 0.88rem; color: var(--muted); margin-top: 0;">
+                Regístrate con tus datos para asociar tu pedido y proceder con el pago.
+            </p>
+            <form id="register-form" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label for="reg-name">Nombre completo *</label>
+                    <input type="text" id="reg-name" class="form-control" placeholder="Ej. María Pérez" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">Correo electrónico *</label>
+                    <input type="email" id="reg-email" class="form-control" placeholder="maria@ejemplo.com" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-phone">Teléfono / WhatsApp *</label>
+                    <input type="tel" id="reg-phone" class="form-control" placeholder="Ej. 0412-5551234" required>
+                </div>
+                <div class="form-group">
+                    <label for="reg-address">Dirección de entrega *</label>
+                    <input type="text" id="reg-address" class="form-control" placeholder="Ciudad, sector, referencia" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+                    Guardar registro y continuar
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. Payment & Receipt Modal -->
+    <div id="payment-modal" class="modal-backdrop" onclick="backdropClose(event, 'payment-modal')">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h3>💳 Método de Pago y Comprobante</h3>
+                <button class="close-btn" onclick="closeModal('payment-modal')">✕</button>
+            </div>
+
+            <div id="payment-step-form">
+                <div style="font-size: 0.9rem; margin-bottom: 10px;">
+                    Cliente: <strong id="pay-customer-name">-</strong> · Total a pagar: <strong>$<span id="pay-total-amount">0.00</span></strong>
+                </div>
+
+                <div class="payment-methods">
+                    <button type="button" class="pm-btn active" data-pm="Pago Móvil" onclick="selectPaymentMethod('Pago Móvil', this)">📱 Pago Móvil</button>
+                    <button type="button" class="pm-btn" data-pm="PayPal" onclick="selectPaymentMethod('PayPal', this)">🅿️ PayPal</button>
+                    <button type="button" class="pm-btn" data-pm="Binance" onclick="selectPaymentMethod('Binance', this)">🟡 Binance</button>
+                </div>
+
+                <div id="payment-instructions" class="payment-details-box"></div>
+
+                <div class="form-group">
+                    <label for="payment-ref">Número de referencia / transacción *</label>
+                    <input type="text" id="payment-ref" class="form-control" placeholder="Ej. 009482716">
+                </div>
+
+                <div class="form-group">
+                    <label for="receipt-file">Subir comprobante de pago (captura o foto) *</label>
+                    <input type="file" id="receipt-file" class="form-control" accept="image/*" onchange="handleReceiptUpload(event)">
+                    <div class="receipt-preview" id="receipt-preview">
+                        <img id="receipt-img" alt="Vista previa del comprobante">
+                    </div>
+                </div>
+
+                <div id="payment-error" class="error-text"></div>
+
+                <button type="button" class="btn btn-success" style="width: 100%; justify-content: center; margin-top: 8px;" onclick="confirmPurchase()">
+                    Continuar y finalizar compra
+                </button>
+            </div>
+
+            <div id="payment-step-success" class="success-celebration" style="display: none;">
+                <div class="success-badge">✓</div>
+                <h4 class="success-title">Felicidades realizaste una compra</h4>
+                <p id="success-summary" style="color: var(--muted); font-size: 0.92rem;"></p>
+                <button type="button" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 12px;" onclick="finishCelebration()">
+                    Seguir explorando la tienda
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_CART = "tm_pro_cart_v1";
+        const STORAGE_USER = "tm_pro_user_v1";
+
+        function fallbackSvg(label, bg = "#1e293b") {
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="400" viewBox="0 0 600 400">
+                <rect width="600" height="400" fill="${bg}"/>
+                <text x="300" y="195" text-anchor="middle" fill="#ffffff" font-family="Arial, sans-serif" font-size="28" font-weight="bold">${label}</text>
+                <text x="300" y="232" text-anchor="middle" fill="#cbd5e1" font-family="Arial, sans-serif" font-size="16">Tienda Moderna</text>
+            </svg>`;
+            return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+        }
+
+        const COLLECTIONS = [
+            {
+                id: "star-wars",
+                category: "Franelas",
+                badge: "Colección",
+                title: "Colección Star Wars",
+                desc: "Franelas de algodón premium inspiradas en la galaxia. Toca para ver todos los modelos.",
+                basePrice: 24.00,
+                image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80",
+                sizes: ["S", "M", "L", "XL"],
+                variants: [
+                    {
+                        id: "sw-vader",
+                        name: "Darth Vader — Edición Oscura",
+                        price: 25.00,
+                        image: "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?auto=format&fit=crop&w=800&q=80"
+                    },
+                    {
+                        id: "sw-jedi",
+                        name: "Orden Jedi — Blanco Galáctico",
+                        price: 24.00,
+                        image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=800&q=80"
+                    },
+                    {
+                        id: "sw-mandalorian",
+                        name: "Mandalorian — Beskar Street",
+                        price: 26.00,
+                        image: "https://images.unsplash.com/photo-1503341504253-dff4815485f1?auto=format&fit=crop&w=800&q=80"
+                    },
+                    {
+                        id: "sw-grogu",
+                        name: "Grogu — Oversize Casual",
+                        price: 25.00,
+                        image: "https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=800&q=80"
+                    }
+                ]
+            },
+            {
+                id: "zapatillas-urbanas",
+                category: "Calzado",
+                badge: "Colección",
+                title: "Colección Zapatillas Urbanas",
+                desc: "Modelos cómodos para el día a día y entrenamiento ligero. Elige estilo y talla.",
+                basePrice: 55.00,
+                image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80",
+                sizes: ["38", "39", "40", "41", "42"],
+                variants: [
+                    {
+                        id: "zap-crimson",
+                        name: "Runner Crimson Pro",
+                        price: 55.00,
+                        image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80"
+                    },
+                    {
+                        id: "zap-street",
+                        name: "Street Classic White",
+                        price: 52.00,
+                        image: "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=800&q=80"
+                    },
+                    {
+                        id: "zap-neon",
+                        name: "Volt Cushion Edition",
+                        price: 58.00,
+                        image: "https://images.unsplash.com/photo-1606107557195-0e29a4b5b4aa?auto=format&fit=crop&w=800&q=80"
+                    }
+                ]
+            },
+            {
+                id: "relojes-clasicos",
+                category: "Accesorios",
+                badge: "Colección",
+                title: "Colección Relojes Clásicos",
+                desc: "Diseños elegantes con correa de cuero o acero inoxidable. Elige tu edición.",
+                basePrice: 85.00,
+                image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80",
+                sizes: ["Única"],
+                variants: [
+                    {
+                        id: "rel-minimal",
+                        name: "Minimal Silver Dial",
+                        price: 85.00,
+                        image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=80"
+                    },
+                    {
+                        id: "rel-chrono",
+                        name: "Chrono Leather Dark",
+                        price: 95.00,
+                        image: "https://images.unsplash.com/photo-1524592094714-0f0654e20314?auto=format&fit=crop&w=800&q=80"
+                    }
+                ]
+            }
+        ];
+
+        let activeCategory = "Todos";
+        let cart = loadJson(STORAGE_CART, []);
+        let currentUser = loadJson(STORAGE_USER, null);
+
+        let modalCollection = null;
+        let selectedVariant = null;
+        let selectedSize = null;
+        let selectedPaymentMethod = "Pago Móvil";
+        let receiptUploadedDataUrl = "";
+        let receiptFileName = "";
+        let pendingCheckoutAction = false;
+
+        function loadJson(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (_) {
+                return fallback;
+            }
+        }
+
+        function saveJson(key, value) {
+            try {
+                localStorage.setItem(key, JSON.stringify(value));
+            } catch (_) {}
+        }
+
+        function normalize(str) {
+            return (str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        }
+
+        function setCategory(cat, btn) {
+            activeCategory = cat;
+            document.querySelectorAll("#category-chips .chip").forEach(c => c.classList.remove("active"));
+            btn.classList.add("active");
+            renderCatalog();
+        }
+
+        function renderCatalog() {
+            const query = normalize(document.getElementById("search-input").value.trim());
+            const grid = document.getElementById("catalog-grid");
+
+            const filtered = COLLECTIONS.filter(item => {
+                const matchCat = activeCategory === "Todos" || item.category === activeCategory;
+                const haystack = normalize(
+                    item.title + " " + item.desc + " " + item.category + " " + item.variants.map(v => v.name).join(" ")
+                );
+                const matchQuery = !query || haystack.includes(query);
+                return matchCat && matchQuery;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="card" style="grid-column: 1 / -1; padding: 24px; text-align: center; color: var(--muted);">
+                    No encontramos colecciones con ese filtro o búsqueda.
+                </div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => `
+                <article class="card">
+                    <div class="card-img-wrap" onclick="openCollectionModal('${item.id}')">
+                        <img
+                            src="${item.image}"
+                            alt="${item.title}"
+                            loading="lazy"
+                            onerror="this.onerror=null;this.src='${fallbackSvg(item.title, '#1e293b')}'"
+                        >
+                        <span class="collection-pill">${item.badge}</span>
+                        <span class="variants-pill">${item.variants.length} opciones</span>
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <div class="card-cat">${item.category}</div>
+                            <h4 class="card-title" onclick="openCollectionModal('${item.id}')">${item.title}</h4>
+                            <p class="card-desc">${item.desc}</p>
+                        </div>
+                        <div class="card-bottom">
+                            <div class="price">Desde $${item.basePrice.toFixed(2)} <span>USD</span></div>
+                            <button class="btn btn-primary" onclick="openCollectionModal('${item.id}')">
+                                Ver opciones
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `).join("");
+        }
+
+        function openCollectionModal(collectionId) {
+            const col = COLLECTIONS.find(c => c.id === collectionId);
+            if (!col) return;
+
+            modalCollection = col;
+            selectedVariant = col.variants[0];
+            selectedSize = col.sizes[0] || "Única";
+
+            document.getElementById("col-modal-title").textContent = col.title;
+            document.getElementById("col-modal-desc").textContent = col.desc;
+
+            const vGrid = document.getElementById("col-variants-grid");
+            vGrid.innerHTML = col.variants.map((v, idx) => `
+                <div class="variant-card ${idx === 0 ? "selected" : ""}" onclick="selectVariant('${v.id}', this)">
+                    <img
+                        src="${v.image}"
+                        alt="${v.name}"
+                        onerror="this.onerror=null;this.src='${fallbackSvg(v.name, '#0f172a')}'"
+                    >
+                    <p class="variant-name">${v.name}</p>
+                    <div class="variant-price">$${v.price.toFixed(2)}</div>
+                </div>
+            `).join("");
+
+            const sRow = document.getElementById("col-sizes-row");
+            sRow.innerHTML = col.sizes.map((sz, idx) => `
+                <button type="button" class="size-btn ${idx === 0 ? "active" : ""}" onclick="selectSize('${sz}', this)">${sz}</button>
+            `).join("");
+
+            updateSelectedVariantSummary();
+            document.getElementById("collection-modal").classList.add("open");
+        }
+
+        function selectVariant(variantId, cardEl) {
+            if (!modalCollection) return;
+            const found = modalCollection.variants.find(v => v.id === variantId);
+            if (!found) return;
+            selectedVariant = found;
+            document.querySelectorAll("#col-variants-grid .variant-card").forEach(el => el.classList.remove("selected"));
+            cardEl.classList.add("selected");
+            updateSelectedVariantSummary();
+        }
+
+        function selectSize(sz, btnEl) {
+            selectedSize = sz;
+            document.querySelectorAll("#col-sizes-row .size-btn").forEach(el => el.classList.remove("active"));
+            btnEl.classList.add("active");
+            updateSelectedVariantSummary();
+        }
+
+        function updateSelectedVariantSummary() {
+            if (!selectedVariant) return;
+            document.getElementById("col-selected-label").textContent = `${selectedVariant.name} (Talla: ${selectedSize})`;
+            document.getElementById("col-selected-price").textContent = selectedVariant.price.toFixed(2);
+        }
+
+        function addSelectedVariantToCart() {
+            if (!modalCollection || !selectedVariant) return;
+            const key = `${selectedVariant.id}__${selectedSize}`;
+            const existing = cart.find(item => item.key === key);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({
+                    key,
+                    title: `${modalCollection.title} — ${selectedVariant.name}`,
+                    size: selectedSize,
+                    price: selectedVariant.price,
+                    image: selectedVariant.image,
+                    qty: 1
+                });
+            }
+            saveJson(STORAGE_CART, cart);
+            renderCart();
+            closeModal("collection-modal");
+            scrollToCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById("cart-items");
+            const countEl = document.getElementById("cart-count");
+            const totalEl = document.getElementById("cart-total");
+
+            const totalQty = cart.reduce((acc, i) => acc + i.qty, 0);
+            const totalAmount = cart.reduce((acc, i) => acc + i.qty * i.price, 0);
+
+            countEl.textContent = totalQty;
+            totalEl.textContent = totalAmount.toFixed(2);
+
+            if (cart.length === 0) {
+                container.innerHTML = `<div class="cart-empty">Tu carrito está vacío. Explora una colección y agrega tus opciones favoritas.</div>`;
+                return;
+            }
+
+            container.innerHTML = cart.map(item => `
+                <div class="cart-item">
+                    <div class="cart-item-left">
+                        <img
+                            src="${item.image}"
+                            alt="${item.title}"
+                            class="cart-thumb"
+                            onerror="this.onerror=null;this.src='${fallbackSvg('Item', '#334155')}'"
+                        >
+                        <div>
+                            <div style="font-weight: 700;">${item.title}</div>
+                            <div style="font-size: 0.84rem; color: var(--muted);">
+                                Talla: <strong>${item.size}</strong> · $${item.price.toFixed(2)} c/u · Subtotal: <strong>$${(item.price * item.qty).toFixed(2)}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="cart-qty">
+                        <button class="qty-btn" onclick="changeQty('${item.key}', -1)">-</button>
+                        <span style="min-width: 22px; text-align: center; font-weight: 700;">${item.qty}</span>
+                        <button class="qty-btn" onclick="changeQty('${item.key}', 1)">+</button>
+                        <button class="btn btn-danger-soft" style="padding: 6px 10px;" onclick="removeCartItem('${item.key}')">✕</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function changeQty(key, delta) {
+            const item = cart.find(i => i.key === key);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(i => i.key !== key);
+            }
+            saveJson(STORAGE_CART, cart);
+            renderCart();
+        }
+
+        function removeCartItem(key) {
+            cart = cart.filter(i => i.key !== key);
+            saveJson(STORAGE_CART, cart);
+            renderCart();
+        }
+
+        function clearCart() {
+            cart = [];
+            saveJson(STORAGE_CART, cart);
+            renderCart();
+        }
+
+        function scrollToCart() {
+            document.getElementById("cart-section").scrollIntoView({ behavior: "smooth" });
+        }
+
+        /* Auth / Registration */
+        function renderUserBadge() {
+            const pill = document.getElementById("user-status-pill");
+            const authBtn = document.getElementById("btn-open-auth");
+            if (currentUser && currentUser.name) {
+                pill.style.display = "inline-flex";
+                pill.textContent = `✓ ${currentUser.name}`;
+                authBtn.textContent = "✏️ Editar registro";
+            } else {
+                pill.style.display = "none";
+                authBtn.textContent = "👤 Registrarse";
+            }
+        }
+
+        function openAuthModal() {
+            if (currentUser) {
+                document.getElementById("reg-name").value = currentUser.name || "";
+                document.getElementById("reg-email").value = currentUser.email || "";
+                document.getElementById("reg-phone").value = currentUser.phone || "";
+                document.getElementById("reg-address").value = currentUser.address || "";
+            }
+            document.getElementById("auth-modal").classList.add("open");
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            currentUser = {
+                name: document.getElementById("reg-name").value.trim(),
+                email: document.getElementById("reg-email").value.trim(),
+                phone: document.getElementById("reg-phone").value.trim(),
+                address: document.getElementById("reg-address").value.trim()
+            };
+            saveJson(STORAGE_USER, currentUser);
+            renderUserBadge();
+            closeModal("auth-modal");
+
+            if (pendingCheckoutAction) {
+                pendingCheckoutAction = false;
+                openPaymentModal();
+            }
+        }
+
+        /* Checkout & Payment */
+        function startCheckout() {
+            if (cart.length === 0) {
+                alert("Agrega al menos un producto al carrito antes de continuar.");
+                return;
+            }
+            if (!currentUser || !currentUser.name) {
+                pendingCheckoutAction = true;
+                openAuthModal();
+                return;
+            }
+            openPaymentModal();
+        }
+
+        function openPaymentModal() {
+            const total = cart.reduce((acc, i) => acc + i.qty * i.price, 0).toFixed(2);
+            document.getElementById("pay-customer-name").textContent = currentUser ? currentUser.name : "Cliente";
+            document.getElementById("pay-total-amount").textContent = total;
+
+            document.getElementById("payment-step-form").style.display = "block";
+            document.getElementById("payment-step-success").style.display = "none";
+            document.getElementById("payment-error").style.display = "none";
+            document.getElementById("payment-ref").value = "";
+            document.getElementById("receipt-file").value = "";
+            document.getElementById("receipt-preview").style.display = "none";
+            receiptUploadedDataUrl = "";
+            receiptFileName = "";
+
+            selectPaymentMethod(selectedPaymentMethod, document.querySelector(`.pm-btn[data-pm="${selectedPaymentMethod}"]`));
+            document.getElementById("payment-modal").classList.add("open");
+        }
+
+        function selectPaymentMethod(method, btnEl) {
+            selectedPaymentMethod = method;
+            document.querySelectorAll(".pm-btn").forEach(b => b.classList.remove("active"));
+            if (btnEl) btnEl.classList.add("active");
+
+            const box = document.getElementById("payment-instructions");
+            if (method === "Pago Móvil") {
+                box.innerHTML = `
+                    <p><strong>📱 Pago Móvil (Datos de ejemplo):</strong></p>
+                    <p>Banco: Banesco (0134)</p>
+                    <p>Teléfono: 0412-0000000 · C.I./RIF: V-12345678</p>
+                    <p style="color: var(--muted); font-size: 0.82rem;">Realiza la transferencia y adjunta la captura del comprobante abajo.</p>
+                `;
+            } else if (method === "PayPal") {
+                box.innerHTML = `
+                    <p><strong>🅿️ PayPal (Datos de ejemplo):</strong></p>
+                    <p>Correo receptor: pagos@tiendamoderna.ejemplo</p>
+                    <p style="color: var(--muted); font-size: 0.82rem;">Envía el monto en USD y sube la captura de confirmación.</p>
+                `;
+            } else {
+                box.innerHTML = `
+                    <p><strong>🟡 Binance Pay / USDT (Datos de ejemplo):</strong></p>
+                    <p>Binance Pay ID: 123456789 · Red: USDT (BEP20 / Pay)</p>
+                    <p style="color: var(--muted); font-size: 0.82rem;">Sube el comprobante de tu transacción para continuar.</p>
+                `;
+            }
+        }
+
+        function handleReceiptUpload(e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) {
+                receiptUploadedDataUrl = "";
+                receiptFileName = "";
+                document.getElementById("receipt-preview").style.display = "none";
+                return;
+            }
+            receiptFileName = file.name;
+            const reader = new FileReader();
+            reader.onload = function(ev) {
+                receiptUploadedDataUrl = ev.target.result;
+                document.getElementById("receipt-img").src = receiptUploadedDataUrl;
+                document.getElementById("receipt-preview").style.display = "block";
+                document.getElementById("payment-error").style.display = "none";
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function confirmPurchase() {
+            const ref = document.getElementById("payment-ref").value.trim();
+            const errEl = document.getElementById("payment-error");
+
+            if (!ref) {
+                errEl.textContent = "Por favor escribe el número de referencia del pago.";
+                errEl.style.display = "block";
+                return;
+            }
+            if (!receiptUploadedDataUrl) {
+                errEl.textContent = "Debes subir o seleccionar tu comprobante de pago antes de continuar.";
+                errEl.style.display = "block";
+                return;
+            }
+
+            const total = cart.reduce((acc, i) => acc + i.qty * i.price, 0).toFixed(2);
+            const itemsCount = cart.reduce((acc, i) => acc + i.qty, 0);
+
+            cart = [];
+            saveJson(STORAGE_CART, cart);
+            renderCart();
+
+            document.getElementById("payment-step-form").style.display = "none";
+            document.getElementById("payment-step-success").style.display = "block";
+            document.getElementById("success-summary").innerHTML = `
+                Gracias, <strong>${currentUser.name}</strong>. Registramos tu pago por <strong>$${total}</strong> mediante <strong>${selectedPaymentMethod}</strong>
+                (Ref: <strong>${ref}</strong> · ${itemsCount} art. · Comprobante: <em>${receiptFileName}</em>).
+            `;
+
+            launchSideConfetti();
+        }
+
+        function finishCelebration() {
+            closeModal("payment-modal");
+            stopConfetti();
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove("open");
+        }
+
+        function backdropClose(e, id) {
+            if (e.target.id === id) {
+                closeModal(id);
+            }
+        }
+
+        /* Side Confetti Animation */
+        let confettiAnimId = null;
+
+        function launchSideConfetti() {
+            const canvas = document.getElementById("confetti-canvas");
+            const ctx = canvas.getContext("2d");
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            canvas.style.display = "block";
+
+            const colors = ["#ef4444", "#2563eb", "#16a34a", "#eab308", "#ec4899", "#8b5cf6"];
+            const pieces = [];
+
+            for (let i = 0; i < 130; i++) {
+                const fromLeft = i % 2 === 0;
+                pieces.push({
+                    x: fromLeft ? Math.random() * 90 : canvas.width - Math.random() * 90,
+                    y: canvas.height * (0.25 + Math.random() * 0.5),
+                    vx: fromLeft ? (2 + Math.random() * 6) : -(2 + Math.random() * 6),
+                    vy: -(4 + Math.random() * 7),
+                    size: 6 + Math.random() * 7,
+                    color: colors[i % colors.length],
+                    rot: Math.random() * Math.PI * 2,
+                    vRot: (Math.random() - 0.5) * 0.25
+                });
+            }
+
+            const start = performance.now();
+
+            function frame(now) {
+                const elapsed = now - start;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.18; // gravedad
+                    p.vx *= 0.99;
+                    p.rot += p.vRot;
+
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+                    ctx.restore();
+                });
+
+                if (elapsed < 4200) {
+                    confettiAnimId = requestAnimationFrame(frame);
+                } else {
+                    stopConfetti();
+                }
+            }
+
+            if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+            confettiAnimId = requestAnimationFrame(frame);
+        }
+
+        function stopConfetti() {
+            if (confettiAnimId) cancelAnimationFrame(confettiAnimId);
+            const canvas = document.getElementById("confetti-canvas");
+            canvas.style.display = "none";
+        }
+
+        window.addEventListener("resize", () => {
+            const canvas = document.getElementById("confetti-canvas");
+            if (canvas.style.display === "block") {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+        });
+
+        renderCatalog();
+        renderCart();
+        renderUserBadge();
+    </script>
+</body>
+</html>
