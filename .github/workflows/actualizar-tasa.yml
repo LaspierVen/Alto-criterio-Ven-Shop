@@ -1,0 +1,70 @@
+name: Actualizar tasa Euro automática
+
+on:
+  schedule:
+    - cron: "0 13 * * *"
+    - cron: "0 17 * * *"
+    - cron: "0 21 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-rate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Consultar tasa Euro y actualizar tasa.json
+        run: |
+          node -e '
+            (async () => {
+              const fs = require("fs");
+              let rate = null;
+
+              try {
+                const res = await fetch("https://open.er-api.com/v6/latest/EUR");
+                if (res.ok) {
+                  const data = await res.json();
+                  if (data && data.rates && Number(data.rates.VES) > 0) {
+                    rate = Number(data.rates.VES);
+                  }
+                }
+              } catch (e) {}
+
+              if (!rate) {
+                try {
+                  const res2 = await fetch("https://api.frankfurter.app/latest?from=EUR&to=VES");
+                  if (res2.ok) {
+                    const data2 = await res2.json();
+                    if (data2 && data2.rates && Number(data2.rates.VES) > 0) {
+                      rate = Number(data2.rates.VES);
+                    }
+                  }
+                } catch (e) {}
+              }
+
+              if (!rate) {
+                console.log("No se pudo obtener tasa automática en esta corrida; se conserva tasa.json actual.");
+                process.exit(0);
+              }
+
+              const payload = {
+                eur_bs: rate,
+                updated_at: new Date().toISOString()
+              };
+              fs.writeFileSync("tasa.json", JSON.stringify(payload, null, 2) + "\n");
+            })();
+          '
+
+      - name: Guardar cambios en tasa.json si hubo actualización
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tasa.json
+          if ! git diff --staged --quiet; then
+            git commit -m "Actualizar tasa Euro automática"
+            git push
+          fi
