@@ -1,4 +1,4 @@
- <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -201,7 +201,7 @@
     .variant-group { display: grid; gap: 6px; }
     .variant-group label { font-size: 0.84rem; font-weight: 700; }
 
-    /* Pago Móvil Box - Cálculo automático a tasa de Euro del día + un solo botón */
+    /* Pago Móvil Box */
     .pm-box {
       background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 14px;
       padding: 14px; display: grid; gap: 10px;
@@ -211,28 +211,18 @@
       font-size: 0.88rem; display: grid; gap: 5px;
     }
     .pm-bs-highlight {
-      font-size: 1.05rem;
+      font-size: 1.06rem;
       font-weight: 800;
       color: #14532d;
     }
-    .pm-rate-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
+    .pm-rate-info {
       font-size: 0.78rem;
       color: #166534;
-    }
-    .pm-rate-input {
-      width: 105px;
-      padding: 5px 8px;
-      border: 1px solid #86efac;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      background: #fff;
-      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
     }
     .pm-copy-single { width: 100%; justify-content: center; padding: 11px 14px; font-size: 0.92rem; }
     .pm-note { font-size: 0.78rem; color: #166534; }
@@ -349,12 +339,12 @@
 
       <div id="checkoutSection" style="display:none; display:grid; gap:14px;">
         <div style="display:grid; gap:4px; padding-top:6px; border-top:1px solid var(--border);">
-          <div style="display:flex; justify-content:space-between; font-size:1.05rem; font-weight:800;">
-            <span>Total a pagar (Bs.):</span>
+          <div style="display:flex; justify-content:space-between; font-size:1.08rem; font-weight:800;">
+            <span>Total a pagar:</span>
             <span id="cartTotalBs">Bs. 0,00</span>
           </div>
-          <div style="display:flex; justify-content:space-between; font-size:0.85rem; color:var(--muted);">
-            <span>Equivalente en USD:</span>
+          <div style="display:flex; justify-content:space-between; font-size:0.84rem; color:var(--muted);">
+            <span>Subtotal en USD:</span>
             <span id="cartTotalUsd">$0.00</span>
           </div>
         </div>
@@ -366,23 +356,12 @@
             <div><strong>Banco:</strong> (0102) Banco de Venezuela</div>
             <div><strong>Cédula:</strong> 30565501</div>
             <div><strong>Teléfono:</strong> 0412 779 45 39</div>
-            <div class="pm-bs-highlight">Monto a pagar: <span id="pmAmountBsLabel">Bs. 0,00</span></div>
+            <div class="pm-bs-highlight">Monto: <span id="pmAmountBsLabel">Bs. 0,00</span></div>
           </div>
 
-          <div class="pm-rate-bar">
-            <span id="eurRateStatus">Tasa Euro del día:</span>
-            <div style="display:flex; align-items:center; gap:6px;">
-              <label for="eurRateInput" style="font-weight:700;">Bs./€</label>
-              <input
-                type="number"
-                step="0.01"
-                min="1"
-                id="eurRateInput"
-                class="pm-rate-input"
-                oninput="updateEurRateFromInput(this.value)"
-              />
-              <button type="button" class="btn btn-outline btn-sm" onclick="fetchDailyEuroRate(true)">Actualizar tasa</button>
-            </div>
+          <div class="pm-rate-info">
+            <span id="eurRateLabel">Tasa Euro: cargando...</span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="loadAutomatedEuroRate(true)">Refrescar tasa</button>
           </div>
 
           <button type="button" class="btn btn-accent pm-copy-single" onclick="copyFullPagoMovil()">
@@ -390,7 +369,7 @@
           </button>
 
           <p class="pm-note">
-            Un solo toque copia banco, cédula, teléfono y monto calculado en bolívares a la tasa del Euro del día.
+            Calculado automáticamente multiplicando el total en USD por la tasa del Euro actualizada en <code>tasa.json</code>.
           </p>
         </div>
 
@@ -450,10 +429,10 @@
 
   <script>
     const WHATSAPP_NUMBER = "584242132354";
+    const FALLBACK_EUR_RATE = 55.00;
 
-    // Tasa de respaldo en Bs. por 1 EUR (actualízala aquí si deseas fijar un valor manual)
-    let EUR_RATE_BS = 55.00;
-    let eurRateSource = "respaldo";
+    let EUR_RATE_BS = FALLBACK_EUR_RATE;
+    let eurUpdatedAt = "";
 
     const PAGO_MOVIL_DATA = {
       banco: "(0102) Banco de Venezuela",
@@ -469,54 +448,14 @@
     };
 
     const LVBP_TEAMS = [
-      {
-        id: "leones",
-        name: "Gorra de los leones del Caracas",
-        price: 9.00,
-        image: "SAVE_20261011_215729.jpg"
-      },
-      {
-        id: "magallanes",
-        name: "Gorra de los Navegantes del Magallanes",
-        price: 9.00,
-        image: "SAVE_20261011_215735.jpg"
-      },
-      {
-        id: "cardenales",
-        name: "Gorra de los Cardenales de Lara",
-        price: 9.00,
-        image: "SAVE_20261011_215715.jpg"
-      },
-      {
-        id: "tiburones",
-        name: "Gorra de los Tiburones de la Guaira",
-        price: 9.00,
-        image: "SAVE_20261015_174706.jpg"
-      },
-      {
-        id: "aguilas",
-        name: "Gorra de los Aguilas de Zulia",
-        price: 9.00,
-        image: "SAVE_20261011_215658.jpg"
-      },
-      {
-        id: "bravos",
-        name: "Gorra de los Bravos de Margarita",
-        price: 9.00,
-        image: "SAVE_20261015_174751.jpg"
-      },
-      {
-        id: "tigres",
-        name: "Gorra de los Tigres de Aragua",
-        price: 9.00,
-        image: "SAVE_20261011_215747.jpg"
-      },
-      {
-        id: "caribes",
-        name: "Gorra de los Caribes de Anzoátegui",
-        price: 9.00,
-        image: "SAVE_20261011_215722.jpg"
-      }
+      { id: "leones", name: "Gorra de los leones del Caracas", price: 9.00, image: "SAVE_20261011_215729.jpg" },
+      { id: "magallanes", name: "Gorra de los Navegantes del Magallanes", price: 9.00, image: "SAVE_20261011_215735.jpg" },
+      { id: "cardenales", name: "Gorra de los Cardenales de Lara", price: 9.00, image: "SAVE_20261011_215715.jpg" },
+      { id: "tiburones", name: "Gorra de los Tiburones de la Guaira", price: 9.00, image: "SAVE_20261015_174706.jpg" },
+      { id: "aguilas", name: "Gorra de los Aguilas de Zulia", price: 9.00, image: "SAVE_20261011_215658.jpg" },
+      { id: "bravos", name: "Gorra de los Bravos de Margarita", price: 9.00, image: "SAVE_20261015_174751.jpg" },
+      { id: "tigres", name: "Gorra de los Tigres de Aragua", price: 9.00, image: "SAVE_20261011_215747.jpg" },
+      { id: "caribes", name: "Gorra de los Caribes de Anzoátegui", price: 9.00, image: "SAVE_20261011_215722.jpg" }
     ];
 
     const PRODUCTS = [
@@ -560,48 +499,16 @@
       return getCartTotalUsd() * Number(EUR_RATE_BS || 0);
     }
 
-    function syncRateUi() {
-      const input = document.getElementById("eurRateInput");
-      const status = document.getElementById("eurRateStatus");
-      if (input && document.activeElement !== input) {
-        input.value = Number(EUR_RATE_BS).toFixed(2);
-      }
-      if (status) {
-        status.textContent = `Tasa Euro (${eurRateSource}):`;
-      }
-      if (document.getElementById("cartModal").classList.contains("open") && cart.length) {
-        refreshCartTotalsUi();
-      }
-    }
-
-    function updateEurRateFromInput(val) {
-      const parsed = parseFloat(val);
-      if (!isNaN(parsed) && parsed > 0) {
-        EUR_RATE_BS = parsed;
-        eurRateSource = "manual";
-        refreshCartTotalsUi();
-      }
-    }
-
-    async function fetchDailyEuroRate(notifyUser = false) {
-      try {
-        const res = await fetch("https://open.er-api.com/v6/latest/EUR", { cache: "no-store" });
-        if (!res.ok) throw new Error("Respuesta no válida");
-        const data = await res.json();
-        const vesRate = data && data.rates && Number(data.rates.VES);
-        if (vesRate && vesRate > 0) {
-          EUR_RATE_BS = Number(vesRate.toFixed(2));
-          eurRateSource = "automática";
-          syncRateUi();
-          if (notifyUser) showToast(`Tasa Euro actualizada: Bs. ${EUR_RATE_BS.toFixed(2)}`);
-          return;
-        }
-        throw new Error("Tasa VES no disponible");
-      } catch (_) {
-        eurRateSource = "respaldo";
-        syncRateUi();
-        if (notifyUser) showToast(`Usando tasa de respaldo: Bs. ${EUR_RATE_BS.toFixed(2)}`);
-      }
+    function updateRateLabel() {
+      const el = document.getElementById("eurRateLabel");
+      if (!el) return;
+      const formattedRate = Number(EUR_RATE_BS).toLocaleString("es-VE", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 8
+      });
+      el.textContent = eurUpdatedAt
+        ? `Tasa Euro: ${formattedRate} Bs. (${eurUpdatedAt})`
+        : `Tasa Euro: ${formattedRate} Bs.`;
     }
 
     function refreshCartTotalsUi() {
@@ -611,6 +518,36 @@
       document.getElementById("cartTotalBs").textContent = bsFormatted;
       document.getElementById("cartTotalUsd").textContent = `$${totalUsd.toFixed(2)}`;
       document.getElementById("pmAmountBsLabel").textContent = bsFormatted;
+      updateRateLabel();
+    }
+
+    async function loadAutomatedEuroRate(notifyUser = false) {
+      try {
+        const res = await fetch(`./tasa.json?v=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("No se pudo leer tasa.json");
+        const data = await res.json();
+        const rateValue = Number(data && data.eur_bs);
+        if (rateValue && !isNaN(rateValue) && rateValue > 0) {
+          EUR_RATE_BS = rateValue;
+          eurUpdatedAt = data.updated_at || "";
+          if (document.getElementById("cartModal").classList.contains("open") && cart.length) {
+            refreshCartTotalsUi();
+          } else {
+            updateRateLabel();
+          }
+          if (notifyUser) showToast("Tasa Euro sincronizada");
+          return;
+        }
+        throw new Error("Valor de tasa inválido");
+      } catch (_) {
+        EUR_RATE_BS = FALLBACK_EUR_RATE;
+        if (document.getElementById("cartModal").classList.contains("open") && cart.length) {
+          refreshCartTotalsUi();
+        } else {
+          updateRateLabel();
+        }
+        if (notifyUser) showToast("Mostrando tasa de respaldo");
+      }
     }
 
     function renderCategoryBars() {
@@ -763,7 +700,7 @@
       document.getElementById("cartCount").textContent = cart.length;
     }
 
-    function openCartModal() {
+    async function openCartModal() {
       const list = document.getElementById("cartItemsList");
       const checkout = document.getElementById("checkoutSection");
 
@@ -782,8 +719,8 @@
         `).join("");
 
         checkout.style.display = "grid";
-        syncRateUi();
         refreshCartTotalsUi();
+        await loadAutomatedEuroRate(false);
       }
 
       document.getElementById("cartModal").classList.add("open");
@@ -916,8 +853,9 @@
         "*Productos:*",
         itemsText,
         "",
-        `*Total en USD:* ${totalUsd}`,
-        `*Total en Bs. (Tasa Euro Bs. ${Number(EUR_RATE_BS).toFixed(2)}):* ${totalBs}`,
+        `*Total a pagar (Bs.):* ${totalBs}`,
+        `*Tasa Euro aplicada:* ${Number(EUR_RATE_BS).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 8 })} Bs.`,
+        `*Subtotal USD:* ${totalUsd}`,
         "*Método:* Pago Móvil (Banco de Venezuela)",
         `• Referencia: ${ref}`,
         `• Comprobante: ${receiptFileName || "Adjuntar captura en este chat"}`
@@ -941,8 +879,7 @@
       });
     });
 
-    syncRateUi();
-    fetchDailyEuroRate(false);
+    loadAutomatedEuroRate(false);
     renderCategoryBars();
     renderCatalog();
   </script>
