@@ -272,9 +272,10 @@
     .card-title { font-size: 1.1rem; font-weight: 800; }
     .card-desc { font-size: 0.86rem; color: var(--muted); }
     .card-price { font-size: 1.2rem; font-weight: 800; color: var(--ink); margin-top: 2px; }
-    .card-footer { padding: 0 16px 16px; display: grid; gap: 10px; }
+    .card-footer { padding: 0 16px 16px; display: flex; gap: 8px; }
+    .card-footer .btn { flex: 1; justify-content: center; }
 
-    /* Control de cantidad con botones - / + y marcador circular */
+    /* Control de cantidad con botones - / + y marcador circular (dentro de los equipos y carrito) */
     .qty-stepper {
       display: inline-flex;
       align-items: center;
@@ -319,14 +320,6 @@
       background: var(--accent);
       color: #fff;
       box-shadow: 0 3px 10px rgba(22, 163, 74, 0.28);
-    }
-
-    .card-actions-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
     }
 
     /* Modals */
@@ -449,7 +442,7 @@
     <div class="header-top">
       <div class="brand">
         <div class="brand-badge">
-          <img src="1000604980.jpg" alt="Logo Alto Criterio Shop" />
+          <img src="IMG_20261216_105141.jpg" alt="Logo Alto Criterio Shop" />
         </div>
         <div>
           <h1>Alto Criterio Shop</h1>
@@ -757,7 +750,7 @@
         subcategory: "Gorras",
         price: 9.00,
         image: "SAVE_20261011_215646.jpg",
-        description: "Usa - y + para elegir cuántas unidades llevar o toca para ver los 8 equipos.",
+        description: "Toca para ver los 8 modelos de los equipos de la LVBP y elegir tu favorito.",
         keywords: LVBP_TEAMS.map(t => t.name).join(" ") + " LVBP beisbol equipos"
       }
     ];
@@ -781,12 +774,6 @@
     function formatBs(amount) {
       const num = Number(amount || 0);
       return `Bs. ${num.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-    }
-
-    function getProductCartQty(productId) {
-      return cart
-        .filter(item => item.productId === productId)
-        .reduce((sum, item) => sum + Number(item.qty || 1), 0);
     }
 
     function getCartTotalUnits() {
@@ -899,54 +886,6 @@
       renderCatalog();
     }
 
-    function changeProductQty(productId, delta) {
-      const prod = PRODUCTS.find(p => p.id === productId);
-      if (!prod) return;
-
-      if (productId === "gorras-lvbp" && delta > 0) {
-        const defaultTeam = LVBP_TEAMS[0];
-        addOrUpdateCartItem({
-          key: `lvbp-${defaultTeam.id}`,
-          productId: prod.id,
-          name: defaultTeam.name,
-          category: prod.category,
-          subcategory: prod.subcategory,
-          price: defaultTeam.price,
-          qtyDelta: delta
-        });
-        renderCatalog();
-        showToast(`${defaultTeam.name} (+1)`);
-        return;
-      }
-
-      const matchingIndex = cart.findIndex(item => item.productId === productId);
-      if (matchingIndex !== -1) {
-        const nextQty = cart[matchingIndex].qty + delta;
-        if (nextQty <= 0) {
-          cart.splice(matchingIndex, 1);
-          showToast("Producto retirado del carrito");
-        } else {
-          cart[matchingIndex].qty = nextQty;
-          showToast(`Cantidad actualizada: ${nextQty}`);
-        }
-      } else if (delta > 0) {
-        cart.push({
-          key: prod.id,
-          productId: prod.id,
-          name: prod.name,
-          category: prod.category,
-          subcategory: prod.subcategory,
-          price: prod.price,
-          qty: delta,
-          note: ""
-        });
-        showToast(`${prod.name} agregado al carrito`);
-      }
-
-      updateCartBadge();
-      renderCatalog();
-    }
-
     function renderCatalog() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const filtered = PRODUCTS.filter(p => {
@@ -974,35 +913,25 @@
         return;
       }
 
-      grid.innerHTML = filtered.map(p => {
-        const qty = getProductCartQty(p.id);
-        return `
-          <article class="card">
-            <div>
-              <img src="${p.image}" alt="${p.name}" class="card-img" onclick="openLvbpModal()" style="cursor:pointer;" />
-              <div class="card-body">
-                <div class="card-meta">
-                  <span>${p.category}</span>
-                  <span>${p.subcategory}</span>
-                </div>
-                <h4 class="card-title">${p.name}</h4>
-                <p class="card-desc">${p.description}</p>
-                <div class="card-price">$${p.price.toFixed(2)}</div>
+      grid.innerHTML = filtered.map(p => `
+        <article class="card">
+          <div>
+            <img src="${p.image}" alt="${p.name}" class="card-img" onclick="openLvbpModal()" style="cursor:pointer;" />
+            <div class="card-body">
+              <div class="card-meta">
+                <span>${p.category}</span>
+                <span>${p.subcategory}</span>
               </div>
+              <h4 class="card-title">${p.name}</h4>
+              <p class="card-desc">${p.description}</p>
+              <div class="card-price">$${p.price.toFixed(2)}</div>
             </div>
-            <div class="card-footer">
-              <div class="card-actions-row">
-                <div class="qty-stepper" aria-label="Cantidad de ${p.name}">
-                  <button type="button" class="qty-btn" onclick="changeProductQty('${p.id}', -1)" aria-label="Quitar uno">&minus;</button>
-                  <span class="qty-circle-badge ${qty > 0 ? "has-qty" : ""}" id="qty-badge-${p.id}">${qty}</span>
-                  <button type="button" class="qty-btn" onclick="changeProductQty('${p.id}', 1)" aria-label="Agregar uno">+</button>
-                </div>
-                <button class="btn btn-dark" onclick="openLvbpModal()">Ver los 8 equipos</button>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join("");
+          </div>
+          <div class="card-footer">
+            <button class="btn btn-dark" onclick="openLvbpModal()">Ver los 8 equipos</button>
+          </div>
+        </article>
+      `).join("");
     }
 
     function openLvbpModal(preselectQuery = "") {
@@ -1082,31 +1011,6 @@
       updateLvbpModalButton();
     }
 
-    function addOrUpdateCartItem({ key, productId, teamId = null, name, category, subcategory, price, qtyDelta, note = "" }) {
-      const idx = cart.findIndex(item => item.key === key && (item.note || "") === (note || ""));
-      if (idx !== -1) {
-        const nextQty = cart[idx].qty + qtyDelta;
-        if (nextQty <= 0) {
-          cart.splice(idx, 1);
-        } else {
-          cart[idx].qty = nextQty;
-        }
-      } else if (qtyDelta > 0) {
-        cart.push({
-          key,
-          productId,
-          teamId,
-          name,
-          category,
-          subcategory,
-          price,
-          qty: qtyDelta,
-          note
-        });
-      }
-      updateCartBadge();
-    }
-
     function addSelectedTeamsToCart() {
       const note = document.getElementById("teamNote").value.trim();
       cart = cart.filter(item => item.productId !== "gorras-lvbp");
@@ -1131,7 +1035,6 @@
       });
 
       updateCartBadge();
-      renderCatalog();
       closeModal("lvbpModal");
       showToast(addedCount > 0 ? `Carrito actualizado (${addedCount} gorra${addedCount === 1 ? "" : "s"})` : "Selección vacía");
     }
@@ -1145,7 +1048,7 @@
       const checkout = document.getElementById("checkoutSection");
 
       if (!cart.length) {
-        list.innerHTML = `<p style="color:var(--muted); text-align:center; padding:18px;">Tu carrito está vacío. Usa + en el catálogo para agregar productos.</p>`;
+        list.innerHTML = `<p style="color:var(--muted); text-align:center; padding:18px;">Tu carrito está vacío. Toca "Ver los 8 equipos" para elegir tus gorras.</p>`;
         checkout.style.display = "none";
       } else {
         list.innerHTML = cart.map((item, idx) => {
@@ -1185,14 +1088,12 @@
         cart[index].qty = nextQty;
       }
       updateCartBadge();
-      renderCatalog();
       openCartModal();
     }
 
     function removeCartItem(index) {
       cart.splice(index, 1);
       updateCartBadge();
-      renderCatalog();
       openCartModal();
     }
 
@@ -1287,7 +1188,6 @@
       teamQuantities = {};
       updateUserHeader();
       updateCartBadge();
-      renderCatalog();
       showToast("Sesión cerrada y datos limpiados");
     }
 
