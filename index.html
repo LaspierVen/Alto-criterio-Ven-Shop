@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+  <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -261,8 +261,62 @@
     .card-title { font-size: 1.1rem; font-weight: 800; }
     .card-desc { font-size: 0.86rem; color: var(--muted); }
     .card-price { font-size: 1.2rem; font-weight: 800; color: var(--ink); margin-top: 2px; }
-    .card-footer { padding: 0 16px 16px; display: flex; gap: 8px; }
-    .card-footer .btn { flex: 1; justify-content: center; }
+    .card-footer { padding: 0 16px 16px; display: grid; gap: 10px; }
+
+    /* Control de cantidad con botones - / + y marcador circular */
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 8px;
+    }
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+    .qty-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .qty-btn:active { transform: scale(0.94); }
+    .qty-circle-badge {
+      min-width: 32px;
+      height: 32px;
+      padding: 0 6px;
+      border-radius: 50%;
+      background: var(--border);
+      color: var(--ink);
+      font-size: 0.9rem;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .qty-circle-badge.has-qty {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.28);
+    }
+
+    .card-actions-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
     /* Modals */
     .modal-backdrop {
@@ -294,14 +348,17 @@
       flex-direction: column;
       justify-content: space-between;
       gap: 8px;
-      cursor: pointer;
       text-align: left;
       transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease;
     }
-    .team-card:active { transform: scale(0.98); }
     .team-card.selected {
       border-color: var(--accent);
       background: #f0fdf4;
+    }
+    .team-card-top {
+      cursor: pointer;
+      display: grid;
+      gap: 6px;
     }
     .team-card img {
       width: 100%;
@@ -355,11 +412,12 @@
     .pm-note { font-size: 0.78rem; color: #166534; }
 
     .cart-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
       border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; background: var(--surface-alt);
     }
     .cart-item-info strong { display: block; font-size: 0.92rem; }
     .cart-item-info span { font-size: 0.8rem; color: var(--muted); }
+    .cart-item-controls { display: flex; align-items: center; gap: 8px; }
 
     .toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
@@ -445,7 +503,7 @@
       </div>
 
       <p style="font-size:0.85rem; color:var(--muted);">
-        Selecciona cualquiera de los 8 equipos ordenados de dos en dos:
+        Usa los botones <strong>-</strong> y <strong>+</strong> en cada equipo para sumar o restar unidades (el circulito marca la cantidad elegida):
       </p>
 
       <div class="teams-grid-2col" id="lvbpTeamsGrid"></div>
@@ -455,8 +513,8 @@
         <input type="text" id="teamNote" class="input" placeholder="Ej. Talla o preferencia de entrega..." />
       </div>
 
-      <button type="button" class="btn btn-dark" onclick="addSelectedTeamToCart()">
-        Agregar gorra seleccionada al carrito ($9.00)
+      <button type="button" class="btn btn-dark" id="lvbpAddBtn" onclick="addSelectedTeamsToCart()">
+        Agregar gorras seleccionadas al carrito
       </button>
     </div>
   </div>
@@ -686,7 +744,7 @@
         subcategory: "Gorras",
         price: 9.00,
         image: "SAVE_20261011_215646.jpg",
-        description: "Toca para ver los 8 modelos de los equipos de la LVBP y elegir tu favorito.",
+        description: "Usa - y + para elegir cuántas unidades llevar o toca para ver los 8 equipos.",
         keywords: LVBP_TEAMS.map(t => t.name).join(" ") + " LVBP beisbol equipos"
       }
     ];
@@ -696,6 +754,7 @@
     let cart = [];
     let currentUser = null;
     let selectedTeamId = LVBP_TEAMS[0].id;
+    let teamQuantities = { leones: 1 };
     let receiptFileName = "";
 
     function showToast(msg) {
@@ -711,8 +770,18 @@
       return `Bs. ${num.toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     }
 
+    function getProductCartQty(productId) {
+      return cart
+        .filter(item => item.productId === productId)
+        .reduce((sum, item) => sum + Number(item.qty || 1), 0);
+    }
+
+    function getCartTotalUnits() {
+      return cart.reduce((sum, item) => sum + Number(item.qty || 1), 0);
+    }
+
     function getCartTotalUsd() {
-      return cart.reduce((sum, item) => sum + Number(item.price || 0), 0);
+      return cart.reduce((sum, item) => sum + (Number(item.price || 0) * Number(item.qty || 1)), 0);
     }
 
     function getCartTotalBs() {
@@ -817,6 +886,54 @@
       renderCatalog();
     }
 
+    function changeProductQty(productId, delta) {
+      const prod = PRODUCTS.find(p => p.id === productId);
+      if (!prod) return;
+
+      if (productId === "gorras-lvbp" && delta > 0) {
+        const defaultTeam = LVBP_TEAMS[0];
+        addOrUpdateCartItem({
+          key: `lvbp-${defaultTeam.id}`,
+          productId: prod.id,
+          name: defaultTeam.name,
+          category: prod.category,
+          subcategory: prod.subcategory,
+          price: defaultTeam.price,
+          qtyDelta: delta
+        });
+        renderCatalog();
+        showToast(`${defaultTeam.name} (+1)`);
+        return;
+      }
+
+      const matchingIndex = cart.findIndex(item => item.productId === productId);
+      if (matchingIndex !== -1) {
+        const nextQty = cart[matchingIndex].qty + delta;
+        if (nextQty <= 0) {
+          cart.splice(matchingIndex, 1);
+          showToast("Producto retirado del carrito");
+        } else {
+          cart[matchingIndex].qty = nextQty;
+          showToast(`Cantidad actualizada: ${nextQty}`);
+        }
+      } else if (delta > 0) {
+        cart.push({
+          key: prod.id,
+          productId: prod.id,
+          name: prod.name,
+          category: prod.category,
+          subcategory: prod.subcategory,
+          price: prod.price,
+          qty: delta,
+          note: ""
+        });
+        showToast(`${prod.name} agregado al carrito`);
+      }
+
+      updateCartBadge();
+      renderCatalog();
+    }
+
     function renderCatalog() {
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const filtered = PRODUCTS.filter(p => {
@@ -844,25 +961,35 @@
         return;
       }
 
-      grid.innerHTML = filtered.map(p => `
-        <article class="card">
-          <div>
-            <img src="${p.image}" alt="${p.name}" class="card-img" onclick="openLvbpModal()" style="cursor:pointer;" />
-            <div class="card-body">
-              <div class="card-meta">
-                <span>${p.category}</span>
-                <span>${p.subcategory}</span>
+      grid.innerHTML = filtered.map(p => {
+        const qty = getProductCartQty(p.id);
+        return `
+          <article class="card">
+            <div>
+              <img src="${p.image}" alt="${p.name}" class="card-img" onclick="openLvbpModal()" style="cursor:pointer;" />
+              <div class="card-body">
+                <div class="card-meta">
+                  <span>${p.category}</span>
+                  <span>${p.subcategory}</span>
+                </div>
+                <h4 class="card-title">${p.name}</h4>
+                <p class="card-desc">${p.description}</p>
+                <div class="card-price">$${p.price.toFixed(2)}</div>
               </div>
-              <h4 class="card-title">${p.name}</h4>
-              <p class="card-desc">${p.description}</p>
-              <div class="card-price">$${p.price.toFixed(2)}</div>
             </div>
-          </div>
-          <div class="card-footer">
-            <button class="btn btn-dark" onclick="openLvbpModal()">Ver los 8 equipos</button>
-          </div>
-        </article>
-      `).join("");
+            <div class="card-footer">
+              <div class="card-actions-row">
+                <div class="qty-stepper" aria-label="Cantidad de ${p.name}">
+                  <button type="button" class="qty-btn" onclick="changeProductQty('${p.id}', -1)" aria-label="Quitar uno">&minus;</button>
+                  <span class="qty-circle-badge ${qty > 0 ? "has-qty" : ""}" id="qty-badge-${p.id}">${qty}</span>
+                  <button type="button" class="qty-btn" onclick="changeProductQty('${p.id}', 1)" aria-label="Agregar uno">+</button>
+                </div>
+                <button class="btn btn-dark" onclick="openLvbpModal()">Ver los 8 equipos</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
     }
 
     function openLvbpModal(preselectQuery = "") {
@@ -873,51 +1000,131 @@
         : null;
 
       selectedTeamId = matchingTeam ? matchingTeam.id : LVBP_TEAMS[0].id;
+      teamQuantities = {};
+      cart.forEach(item => {
+        if (item.productId === "gorras-lvbp" && item.teamId) {
+          teamQuantities[item.teamId] = (teamQuantities[item.teamId] || 0) + Number(item.qty || 1);
+        }
+      });
+      if (Object.keys(teamQuantities).length === 0) {
+        teamQuantities[selectedTeamId] = 1;
+      }
+
       document.getElementById("teamNote").value = "";
       renderLvbpTeamsGrid();
+      updateLvbpModalButton();
       document.getElementById("lvbpModal").classList.add("open");
+    }
+
+    function changeTeamQty(teamId, delta, event) {
+      if (event) event.stopPropagation();
+      selectedTeamId = teamId;
+      const current = Number(teamQuantities[teamId] || 0);
+      const next = Math.max(0, current + delta);
+      if (next === 0) {
+        delete teamQuantities[teamId];
+      } else {
+        teamQuantities[teamId] = next;
+      }
+      renderLvbpTeamsGrid();
+      updateLvbpModalButton();
+    }
+
+    function updateLvbpModalButton() {
+      const btn = document.getElementById("lvbpAddBtn");
+      const totalUnits = Object.values(teamQuantities).reduce((s, n) => s + Number(n || 0), 0);
+      const totalUsd = totalUnits * 9.00;
+      btn.textContent = totalUnits > 0
+        ? `Confirmar selección (${totalUnits} gorra${totalUnits === 1 ? "" : "s"} · $${totalUsd.toFixed(2)})`
+        : "Selecciona al menos una gorra con +";
     }
 
     function renderLvbpTeamsGrid() {
       const grid = document.getElementById("lvbpTeamsGrid");
-      grid.innerHTML = LVBP_TEAMS.map(team => `
-        <button
-          type="button"
-          class="team-card ${team.id === selectedTeamId ? "selected" : ""}"
-          onclick="pickTeam('${team.id}')"
-        >
-          <img src="${team.image}" alt="${team.name}" />
-          <span class="team-name">${team.name}</span>
-          <span class="team-price">$${team.price.toFixed(2)}</span>
-        </button>
-      `).join("");
+      grid.innerHTML = LVBP_TEAMS.map(team => {
+        const qty = Number(teamQuantities[team.id] || 0);
+        return `
+          <div class="team-card ${qty > 0 || team.id === selectedTeamId ? "selected" : ""}">
+            <div class="team-card-top" onclick="pickTeam('${team.id}')">
+              <img src="${team.image}" alt="${team.name}" />
+              <span class="team-name">${team.name}</span>
+              <span class="team-price">$${team.price.toFixed(2)}</span>
+            </div>
+            <div class="qty-stepper" aria-label="Cantidad de ${team.name}">
+              <button type="button" class="qty-btn" onclick="changeTeamQty('${team.id}', -1, event)" aria-label="Quitar uno">&minus;</button>
+              <span class="qty-circle-badge ${qty > 0 ? "has-qty" : ""}">${qty}</span>
+              <button type="button" class="qty-btn" onclick="changeTeamQty('${team.id}', 1, event)" aria-label="Agregar uno">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function pickTeam(teamId) {
       selectedTeamId = teamId;
+      if (!teamQuantities[teamId]) {
+        teamQuantities[teamId] = 1;
+      }
       renderLvbpTeamsGrid();
+      updateLvbpModalButton();
     }
 
-    function addSelectedTeamToCart() {
-      const team = LVBP_TEAMS.find(t => t.id === selectedTeamId) || LVBP_TEAMS[0];
-      const note = document.getElementById("teamNote").value.trim();
+    function addOrUpdateCartItem({ key, productId, teamId = null, name, category, subcategory, price, qtyDelta, note = "" }) {
+      const idx = cart.findIndex(item => item.key === key && (item.note || "") === (note || ""));
+      if (idx !== -1) {
+        const nextQty = cart[idx].qty + qtyDelta;
+        if (nextQty <= 0) {
+          cart.splice(idx, 1);
+        } else {
+          cart[idx].qty = nextQty;
+        }
+      } else if (qtyDelta > 0) {
+        cart.push({
+          key,
+          productId,
+          teamId,
+          name,
+          category,
+          subcategory,
+          price,
+          qty: qtyDelta,
+          note
+        });
+      }
+      updateCartBadge();
+    }
 
-      cart.push({
-        id: `lvbp-${team.id}`,
-        name: team.name,
-        category: "Textil",
-        subcategory: "Gorras",
-        price: team.price,
-        note
+    function addSelectedTeamsToCart() {
+      const note = document.getElementById("teamNote").value.trim();
+      cart = cart.filter(item => item.productId !== "gorras-lvbp");
+
+      let addedCount = 0;
+      LVBP_TEAMS.forEach(team => {
+        const qty = Number(teamQuantities[team.id] || 0);
+        if (qty > 0) {
+          cart.push({
+            key: `lvbp-${team.id}-${note}`,
+            productId: "gorras-lvbp",
+            teamId: team.id,
+            name: team.name,
+            category: "Textil",
+            subcategory: "Gorras",
+            price: team.price,
+            qty,
+            note
+          });
+          addedCount += qty;
+        }
       });
 
       updateCartBadge();
+      renderCatalog();
       closeModal("lvbpModal");
-      showToast(`${team.name} agregada al carrito`);
+      showToast(addedCount > 0 ? `Carrito actualizado (${addedCount} gorra${addedCount === 1 ? "" : "s"})` : "Selección vacía");
     }
 
     function updateCartBadge() {
-      document.getElementById("cartCount").textContent = cart.length;
+      document.getElementById("cartCount").textContent = getCartTotalUnits();
     }
 
     async function openCartModal() {
@@ -925,18 +1132,28 @@
       const checkout = document.getElementById("checkoutSection");
 
       if (!cart.length) {
-        list.innerHTML = `<p style="color:var(--muted); text-align:center; padding:18px;">Tu carrito está vacío. Elige una gorra de la LVBP para comenzar.</p>`;
+        list.innerHTML = `<p style="color:var(--muted); text-align:center; padding:18px;">Tu carrito está vacío. Usa + en el catálogo para agregar productos.</p>`;
         checkout.style.display = "none";
       } else {
-        list.innerHTML = cart.map((item, idx) => `
-          <div class="cart-item">
-            <div class="cart-item-info">
-              <strong>${item.name} ($${item.price.toFixed(2)})</strong>
-              <span>${item.subcategory}${item.note ? ` · Nota: ${item.note}` : ""}</span>
+        list.innerHTML = cart.map((item, idx) => {
+          const subtotal = (Number(item.price || 0) * Number(item.qty || 1)).toFixed(2);
+          return `
+            <div class="cart-item">
+              <div class="cart-item-info">
+                <strong>${item.name} ($${subtotal})</strong>
+                <span>$${Number(item.price || 0).toFixed(2)} c/u · ${item.subcategory}${item.note ? ` · Nota: ${item.note}` : ""}</span>
+              </div>
+              <div class="cart-item-controls">
+                <div class="qty-stepper">
+                  <button type="button" class="qty-btn" onclick="changeCartItemQty(${idx}, -1)" aria-label="Restar unidad">&minus;</button>
+                  <span class="qty-circle-badge ${item.qty > 0 ? "has-qty" : ""}">${item.qty}</span>
+                  <button type="button" class="qty-btn" onclick="changeCartItemQty(${idx}, 1)" aria-label="Sumar unidad">+</button>
+                </div>
+                <button type="button" class="btn btn-outline btn-sm" onclick="removeCartItem(${idx})">Quitar</button>
+              </div>
             </div>
-            <button type="button" class="btn btn-outline btn-sm" onclick="removeCartItem(${idx})">Quitar</button>
-          </div>
-        `).join("");
+          `;
+        }).join("");
 
         checkout.style.display = "grid";
         refreshCartTotalsUi();
@@ -946,9 +1163,23 @@
       document.getElementById("cartModal").classList.add("open");
     }
 
+    function changeCartItemQty(index, delta) {
+      if (!cart[index]) return;
+      const nextQty = Number(cart[index].qty || 1) + delta;
+      if (nextQty <= 0) {
+        cart.splice(index, 1);
+      } else {
+        cart[index].qty = nextQty;
+      }
+      updateCartBadge();
+      renderCatalog();
+      openCartModal();
+    }
+
     function removeCartItem(index) {
       cart.splice(index, 1);
       updateCartBadge();
+      renderCatalog();
       openCartModal();
     }
 
@@ -1040,8 +1271,10 @@
     function logoutSession() {
       currentUser = null;
       cart = [];
+      teamQuantities = {};
       updateUserHeader();
       updateCartBadge();
+      renderCatalog();
       showToast("Sesión cerrada y datos limpiados");
     }
 
@@ -1058,9 +1291,11 @@
       const ref = document.getElementById("paymentRef").value.trim() || "Por indicar";
       const totalUsd = `$${getCartTotalUsd().toFixed(2)}`;
       const totalBs = formatBs(getCartTotalBs());
-      const itemsText = cart.map((item, i) =>
-        `${i + 1}. ${item.name} — $${item.price.toFixed(2)}${item.note ? ` [Nota: ${item.note}]` : ""}`
-      ).join("\n");
+      const itemsText = cart.map((item, i) => {
+        const qty = Number(item.qty || 1);
+        const lineTotal = (Number(item.price || 0) * qty).toFixed(2);
+        return `${i + 1}. ${qty}x ${item.name} — $${lineTotal}${item.note ? ` [Nota: ${item.note}]` : ""}`;
+      }).join("\n");
 
       const msg = [
         "*NUEVO PEDIDO — ALTO CRITERIO SHOP*",
