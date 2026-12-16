@@ -1,4 +1,4 @@
-  <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -37,9 +37,20 @@
     }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-badge {
-      width: 42px; height: 42px; border-radius: 12px;
-      background: linear-gradient(135deg, #22c55e, #0ea5e9);
-      color: #09111e; font-weight: 800; display: grid; place-items: center; font-size: 16px;
+      width: 46px; height: 46px; border-radius: 50%;
+      background: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      overflow: hidden;
+      display: grid; place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-badge img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      transform: scale(1.22);
+      display: block;
     }
     .brand h1 { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
     .brand p { font-size: 0.78rem; color: #cbd5e1; }
@@ -437,7 +448,9 @@
   <header>
     <div class="header-top">
       <div class="brand">
-        <div class="brand-badge">AC</div>
+        <div class="brand-badge">
+          <img src="1000604980.jpg" alt="Logo Alto Criterio Shop" />
+        </div>
         <div>
           <h1>Alto Criterio Shop</h1>
           <p>Textil · Regalos · Material POP Corporativo</p>
