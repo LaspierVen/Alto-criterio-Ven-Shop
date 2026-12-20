@@ -916,14 +916,14 @@
     };
 
     const LVBP_TEAMS = [
-      { id: "leones", name: "Gorra de los leones del Caracas", price: 9.00, image: "SAVE_20261011_215729.jpg" },
-      { id: "magallanes", name: "Gorra de los Navegantes del Magallanes", price: 9.00, image: "SAVE_20261011_215735.jpg" },
-      { id: "cardenales", name: "Gorra de los Cardenales de Lara", price: 9.00, image: "SAVE_20261011_215715.jpg" },
-      { id: "tiburones", name: "Gorra de los Tiburones de la Guaira", price: 9.00, image: "SAVE_20261015_174706.jpg" },
-      { id: "aguilas", name: "Gorra de los Aguilas de Zulia", price: 9.00, image: "SAVE_20261011_215658.jpg" },
-      { id: "bravos", name: "Gorra de los Bravos de Margarita", price: 9.00, image: "SAVE_20261015_174751.jpg" },
-      { id: "tigres", name: "Gorra de los Tigres de Aragua", price: 9.00, image: "SAVE_20261011_215747.jpg" },
-      { id: "caribes", name: "Gorra de los Caribes de Anzoátegui", price: 9.00, image: "SAVE_20261011_215722.jpg" }
+      { id: "tiburones", name: "Gorra de los Tiburones de la Guaira", price: 9.00, image: "Productos/Gorras%20LVBP/SAVE_20261015_174706.jpg" },
+      { id: "cardenales", name: "Gorra de los Cardenales de Lara", price: 9.00, image: "Productos/Gorras%20LVBP/SAVE_20261015_174744.jpg" },
+      { id: "aguilas", name: "Gorra de los Aguilas de Zulia", price: 9.00, image: "Productos/Gorras%20LVBP/SAVE_20261011_215658.jpg" },
+      { id: "magallanes", name: "Gorra de los Navegantes del Magallanes", price: 9.00, image: "Productos/Gorras%20LVBP/SAVE_20261011_215735.jpg" },
+      { id: "leones", name: "Gorra de los leones del Caracas", price: 9.00, image: "Productos/Gorras%20LVBP/SAVE_20261011_215729.jpg" },
+      { id: "bravos", name: "Gorra de los Bravos de Margarita", price: 9.00, image: "Productos/Gorras%20LVBP/SAVE_20261011_215706.jpg" },
+      { id: "caribes", name: "Gorra de los Caribes de Anzoátegui", price: 9.00, image: "Productos/Gorras%20LVBP/SAVE_20261011_215722.jpg" },
+      { id: "tigres", name: "Gorra de los Tigres de Aragua", price: 9.00, image: "Productos/Gorras%20LVBP/SAVE_20261011_215747.jpg" }
     ];
 
     const PRODUCTS = [
@@ -933,7 +933,7 @@
         category: "Textil",
         subcategory: "Gorras",
         price: 9.00,
-        image: "SAVE_20261011_215646.jpg",
+        image: "Productos/Gorras%20LVBP/SAVE_20261011_215646.jpg",
         description: "Toca para ver los 8 modelos de los equipos de la LVBP y elegir tu favorito.",
         keywords: LVBP_TEAMS.map(t => t.name).join(" ") + " LVBP beisbol equipos"
       }
@@ -944,7 +944,7 @@
     let cart = [];
     let currentUser = null;
     let selectedTeamId = LVBP_TEAMS[0].id;
-    let teamQuantities = { leones: 1 };
+    let teamQuantities = { tiburones: 1 };
     let receiptFileName = "";
 
     function showToast(msg) {
