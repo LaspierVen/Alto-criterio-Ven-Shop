@@ -391,7 +391,7 @@
           type="search"
           id="searchInput"
           class="input"
-          placeholder="Buscar colección o equipo (ej. Franelas LVBP, Gorras, Sudaderas, Suéteres...)"
+          placeholder="Buscar colección o equipo (ej. Franelas LVBP, Gorras, Sudaderas, Champions, Suéteres...)"
           oninput="renderCatalog()"
         />
         <button class="btn btn-outline" onclick="resetFilters()">Limpiar</button>
@@ -399,7 +399,6 @@
       <div class="subcat-bar" id="subCategoryBar"></div>
     </section>
 
-    <!-- Solo Colecciones -->
     <section class="catalog-section" id="collectionsSection">
       <div class="section-header">
         <h3>Colecciones</h3>
@@ -418,7 +417,7 @@
       </div>
 
       <p id="lvbpModalHint" style="font-size:0.85rem; color:var(--muted);">
-        Usa los botones <strong>-</strong> y <strong>+</strong> en cada equipo para sumar o restar unidades (el circulito marca la cantidad elegida):
+        Usa los botones <strong>-</strong> y <strong>+</strong> en cada opción para sumar o restar unidades (el circulito marca la cantidad elegida):
       </p>
 
       <div class="teams-grid-2col" id="lvbpTeamsGrid"></div>
@@ -523,11 +522,12 @@
   <script>
     const WHATSAPP_NUMBER = "584242132354";
     const FRANELA_LVBP_PRICE = 12.00;
+    const SUDADERA_LVBP_PRICE = 12.00;
     const SUETER_LVBP_PRICE = 37.00;
     const RAW_BASE = "https://raw.githubusercontent.com/LaspierVen/Alto-criterio-Ven-Shop/main";
     const FRANELAS_LVBP_DIR = "Productos/Franelas/Franelas%20de%20la%20LVBP";
+    const SUDADERAS_LVBP_DIR = "Productos/Sudaderas/Sudaderas%20LVBP";
     const SUETERES_LVBP_DIR = "Productos/Su%C3%A9teres/Su%C3%A9teres%20de%20la%20LVBP";
-    // Respaldo alineado con la tasa Euro BCV de referencia (nunca 55 Bs.)
     const FALLBACK_EUR_RATE = 1011.447229;
     let EUR_RATE_BS = FALLBACK_EUR_RATE;
     let eurUpdatedAt = "2026-12-21";
@@ -643,14 +643,19 @@
     ];
 
     const LVBP_SUDADERAS_TEAMS = [
-      { id: "leones", name: "Sudaderas de Leones del Caracas", price: 12.00, image: "Productos/Sudaderas/Sudaderas%20LVBP/SAVE_20261219_202327.jpg" },
-      { id: "magallanes", name: "Sudaderas de Navegantes del Magallanes", price: 12.00, image: "Productos/Sudaderas/Sudaderas%20LVBP/SAVE_20261219_202333.jpg" },
-      { id: "caribes", name: "Sudaderas de Caribes de Anzoátegui", price: 12.00, image: "Productos/Sudaderas/Sudaderas%20LVBP/SAVE_20261219_202320.jpg" },
-      { id: "tigres", name: "Sudaderas de Tigres de Aragua", price: 12.00, image: "Productos/Sudaderas/Sudaderas%20LVBP/SAVE_20261219_202349.jpg" },
-      { id: "cardenales", name: "Sudaderas de Cardenales de Lara", price: 12.00, image: "Productos/Sudaderas/Sudaderas%20LVBP/SAVE_20261219_202314.jpg" },
-      { id: "tiburones", name: "Sudaderas de Tiburones de la Guaira", price: 12.00, image: "Productos/Sudaderas/Sudaderas%20LVBP/SAVE_20261219_202341.jpg" },
-      { id: "aguilas", name: "Sudaderas de Águilas del Zulia", price: 12.00, image: "Productos/Sudaderas/Sudaderas%20LVBP/SAVE_20261219_202303.jpg" },
-      { id: "bravos", name: "Sudaderas de Bravos de Margarita", price: 12.00, image: "Productos/Sudaderas/Sudaderas%20LVBP/SAVE_20261219_202309.jpg" }
+      { id: "leones", name: "Sudaderas de Leones del Caracas", price: SUDADERA_LVBP_PRICE, image: `${SUDADERAS_LVBP_DIR}/SAVE_20261219_202327.jpg` },
+      { id: "magallanes", name: "Sudaderas de Navegantes del Magallanes", price: SUDADERA_LVBP_PRICE, image: `${SUDADERAS_LVBP_DIR}/SAVE_20261219_202333.jpg` },
+      { id: "caribes", name: "Sudaderas de Caribes de Anzoátegui", price: SUDADERA_LVBP_PRICE, image: `${SUDADERAS_LVBP_DIR}/SAVE_20261219_202320.jpg` },
+      { id: "tigres", name: "Sudaderas de Tigres de Aragua", price: SUDADERA_LVBP_PRICE, image: `${SUDADERAS_LVBP_DIR}/SAVE_20261219_202349.jpg` },
+      { id: "cardenales", name: "Sudaderas de Cardenales de Lara", price: SUDADERA_LVBP_PRICE, image: `${SUDADERAS_LVBP_DIR}/SAVE_20261219_202314.jpg` },
+      { id: "tiburones", name: "Sudaderas de Tiburones de la Guaira", price: SUDADERA_LVBP_PRICE, image: `${SUDADERAS_LVBP_DIR}/SAVE_20261219_202341.jpg` },
+      { id: "aguilas", name: "Sudaderas de Águilas del Zulia", price: SUDADERA_LVBP_PRICE, image: `${SUDADERAS_LVBP_DIR}/SAVE_20261219_202303.jpg` },
+      { id: "bravos", name: "Sudaderas de Bravos de Margarita", price: SUDADERA_LVBP_PRICE, image: `${SUDADERAS_LVBP_DIR}/SAVE_20261219_202309.jpg` }
+    ];
+
+    const CHAMPIONS_VENEZUELA_ITEMS = [
+      { id: "gris", name: "Sudadera Champions Venezuela LVBP (Gris)", price: SUDADERA_LVBP_PRICE, image: `${SUDADERAS_LVBP_DIR}/SAVE_20261219_202404.jpg` },
+      { id: "negra", name: "Sudadera Champions Venezuela LVBP (Negra)", price: SUDADERA_LVBP_PRICE, image: `${SUDADERAS_LVBP_DIR}/SAVE_20261219_202409.jpg` }
     ];
 
     const LVBP_SUETERES_TEAMS = [
@@ -742,6 +747,7 @@
         subcategory: "Franelas",
         title: `Franelas de la LVBP — Elige tu equipo ($${FRANELA_LVBP_PRICE.toFixed(2)})`,
         labelPlural: "franela",
+        buttonLabel: "Ver los 8 equipos",
         teams: LVBP_FRANELAS_TEAMS
       },
       "gorras-lvbp": {
@@ -749,20 +755,31 @@
         subcategory: "Gorras",
         title: "Gorras de la LVBP — Elige tu equipo ($9.00)",
         labelPlural: "gorra",
+        buttonLabel: "Ver los 8 equipos",
         teams: LVBP_GORRAS_TEAMS
       },
       "sudaderas-lvbp": {
         productId: "sudaderas-lvbp",
         subcategory: "Sudaderas",
-        title: "Sudaderas de la LVBP — Elige tu equipo ($12.00)",
+        title: `Sudaderas de la LVBP — Elige tu equipo ($${SUDADERA_LVBP_PRICE.toFixed(2)})`,
         labelPlural: "sudadera",
+        buttonLabel: "Ver los 8 equipos",
         teams: LVBP_SUDADERAS_TEAMS
+      },
+      "sudaderas-champions-venezuela-lvbp": {
+        productId: "sudaderas-champions-venezuela-lvbp",
+        subcategory: "Sudaderas",
+        title: `Sudaderas Champions Venezuela LVBP — Elige tu color ($${SUDADERA_LVBP_PRICE.toFixed(2)})`,
+        labelPlural: "sudadera",
+        buttonLabel: "Ver los 2 modelos",
+        teams: CHAMPIONS_VENEZUELA_ITEMS
       },
       "sueteres-lvbp": {
         productId: "sueteres-lvbp",
         subcategory: "Suéteres",
         title: `Suéteres de la LVBP — 3 diseños por equipo ($${SUETER_LVBP_PRICE.toFixed(2)})`,
         labelPlural: "suéter",
+        buttonLabel: "Ver los 8 equipos",
         teams: LVBP_SUETERES_TEAMS
       }
     };
@@ -791,9 +808,18 @@
         name: "Sudaderas de la LVBP",
         category: "Textil",
         subcategory: "Sudaderas",
-        price: 12.00,
-        image: "Productos/Sudaderas/Sudaderas%20LVBP/SAVE_20261219_202256.jpg",
+        price: SUDADERA_LVBP_PRICE,
+        image: `${SUDADERAS_LVBP_DIR}/SAVE_20261219_202256.jpg`,
         description: "Colección con las 8 sudaderas deportivas de la LVBP."
+      },
+      {
+        id: "sudaderas-champions-venezuela-lvbp",
+        name: "Sudaderas Champions Venezuela LVBP",
+        category: "Textil",
+        subcategory: "Sudaderas",
+        price: SUDADERA_LVBP_PRICE,
+        image: `${SUDADERAS_LVBP_DIR}/SAVE_20261219_202409.jpg`,
+        description: "Edición especial Champions Venezuela LVBP disponible en gris y negro."
       },
       {
         id: "sueteres-lvbp",
@@ -949,25 +975,29 @@
       document.getElementById("collectionsCount").textContent = `${filteredCollections.length} colección(es)`;
       const collectionsGrid = document.getElementById("collectionsGrid");
       collectionsGrid.innerHTML = filteredCollections.length
-        ? filteredCollections.map(c => `
-            <article class="card">
-              <div>
-                <img src="${c.image}" alt="${c.name}" class="card-img" ${imgFallbackAttr(c.image)} onclick="openCollectionModal('${c.id}')" style="cursor:pointer;" />
-                <div class="card-body">
-                  <div class="card-meta">
-                    <span>${c.category}</span>
-                    <span>${c.subcategory}</span>
+        ? filteredCollections.map(c => {
+            const colObj = COLLECTIONS[c.id];
+            const btnText = (colObj && colObj.buttonLabel) || "Ver los 8 equipos";
+            return `
+              <article class="card">
+                <div>
+                  <img src="${c.image}" alt="${c.name}" class="card-img" ${imgFallbackAttr(c.image)} onclick="openCollectionModal('${c.id}')" style="cursor:pointer;" />
+                  <div class="card-body">
+                    <div class="card-meta">
+                      <span>${c.category}</span>
+                      <span>${c.subcategory}</span>
+                    </div>
+                    <h4 class="card-title">${c.name}</h4>
+                    <p class="card-desc">${c.description}</p>
+                    <div class="card-price">$${c.price.toFixed(2)}</div>
                   </div>
-                  <h4 class="card-title">${c.name}</h4>
-                  <p class="card-desc">${c.description}</p>
-                  <div class="card-price">$${c.price.toFixed(2)}</div>
                 </div>
-              </div>
-              <div class="card-footer">
-                <button class="btn btn-dark" onclick="openCollectionModal('${c.id}')">Ver los 8 equipos</button>
-              </div>
-            </article>
-          `).join("")
+                <div class="card-footer">
+                  <button class="btn btn-dark" onclick="openCollectionModal('${c.id}')">${btnText}</button>
+                </div>
+              </article>
+            `;
+          }).join("")
         : `<div class="empty-state">No encontramos colecciones con ese filtro. Toca <strong>Limpiar</strong> para ver todas.</div>`;
     }
 
@@ -990,7 +1020,7 @@
       const hasVersions = col.teams.some(t => Array.isArray(t.versions) && t.versions.length > 0);
       document.getElementById("lvbpModalHint").innerHTML = hasVersions
         ? "Elige <strong>Diseño 1, Diseño 2 o Diseño 3</strong> en cada equipo y usa <strong>-</strong> y <strong>+</strong> para sumar unidades:"
-        : "Usa los botones <strong>-</strong> y <strong>+</strong> en cada equipo para sumar o restar unidades (el circulito marca la cantidad elegida):";
+        : "Usa los botones <strong>-</strong> y <strong>+</strong> en cada opción para sumar o restar unidades (el circulito marca la cantidad elegida):";
 
       selectedTeamId = col.teams[0].id;
       modalQuantities = {};
