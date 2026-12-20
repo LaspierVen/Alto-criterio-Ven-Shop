@@ -457,11 +457,11 @@
             <div class="pm-bs-highlight">Monto: <span id="pmAmountBsLabel">Bs. 0,00</span></div>
           </div>
           <div class="pm-rate-info">
-            <span id="eurRateLabel">Tasa Euro: cargando...</span>
+            <span id="eurRateLabel">Tasa Euro BCV: cargando...</span>
             <button type="button" class="btn btn-outline btn-sm" onclick="loadAutomatedEuroRate(true)">Refrescar tasa</button>
           </div>
           <button type="button" class="btn btn-accent pm-copy-single" onclick="copyFullPagoMovil()">Copiar todos los datos</button>
-          <p class="pm-note">Calculado automáticamente multiplicando el total en USD por la tasa del Euro actualizada en <code>tasa.json</code>.</p>
+          <p class="pm-note">Sincronizado con <code>tasa.json</code> (referencia oficial Euro BCV: 1.011,447229 Bs.).</p>
         </div>
 
         <div class="variant-group">
@@ -514,9 +514,11 @@
 
   <script>
     const WHATSAPP_NUMBER = "584242132354";
-    const FALLBACK_EUR_RATE = 55.00;
+    // Respaldo alineado con la tasa Euro BCV de referencia (nunca 55 Bs.)
+    const FALLBACK_EUR_RATE = 1011.447229;
     let EUR_RATE_BS = FALLBACK_EUR_RATE;
-    let eurUpdatedAt = "";
+    let eurUpdatedAt = "2026-12-21";
+    let eurSourceStatus = "respaldo BCV";
 
     function applyThemeMode(isDark) {
       document.body.classList.toggle("dark-mode", isDark);
@@ -688,7 +690,8 @@
       const el = document.getElementById("eurRateLabel");
       if (!el) return;
       const formattedRate = Number(EUR_RATE_BS).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 8 });
-      el.textContent = eurUpdatedAt ? `Tasa Euro: ${formattedRate} Bs. (${eurUpdatedAt})` : `Tasa Euro: ${formattedRate} Bs.`;
+      const meta = [eurUpdatedAt, eurSourceStatus].filter(Boolean).join(" · ");
+      el.textContent = meta ? `Tasa Euro BCV: ${formattedRate} Bs. (${meta})` : `Tasa Euro BCV: ${formattedRate} Bs.`;
     }
 
     function refreshCartTotalsUi() {
@@ -701,27 +704,47 @@
       updateRateLabel();
     }
 
-    async function loadAutomatedEuroRate(notifyUser = false) {
-      try {
-        const res = await fetch(`./tasa.json?v=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error("No se pudo leer tasa.json");
-        const data = await res.json();
-        const rateValue = Number(data && data.eur_bs);
-        if (rateValue && !isNaN(rateValue) && rateValue > 0) {
-          EUR_RATE_BS = rateValue;
-          eurUpdatedAt = data.updated_at || "";
-          if (document.getElementById("cartModal").classList.contains("open") && cart.length) refreshCartTotalsUi();
-          else updateRateLabel();
-          if (notifyUser) showToast("Tasa Euro sincronizada");
-          return;
-        }
-        throw new Error("Valor de tasa inválido");
-      } catch (_) {
-        EUR_RATE_BS = FALLBACK_EUR_RATE;
-        if (document.getElementById("cartModal").classList.contains("open") && cart.length) refreshCartTotalsUi();
-        else updateRateLabel();
-        if (notifyUser) showToast("Mostrando tasa de respaldo");
+    function parseRateNumber(raw) {
+      if (typeof raw === "number") return Number.isFinite(raw) ? raw : NaN;
+      if (typeof raw === "string") {
+        const cleaned = raw.trim().replace(/\s+/g, "").replace(/\.(?=\d{3}(?:,|$))/g, "").replace(",", ".");
+        const n = Number(cleaned);
+        return Number.isFinite(n) ? n : NaN;
       }
+      return NaN;
+    }
+
+    async function loadAutomatedEuroRate(notifyUser = false) {
+      const stamp = Date.now();
+      const candidates = [
+        { url: `./tasa.json?v=${stamp}`, label: "tasa.json local" },
+        { url: `https://raw.githubusercontent.com/LaspierVen/Alto-criterio-Ven-Shop/main/tasa.json?v=${stamp}`, label: "GitHub main" }
+      ];
+
+      for (const src of candidates) {
+        try {
+          const res = await fetch(src.url, { cache: "no-store" });
+          if (!res.ok) continue;
+          const data = await res.json();
+          const candidateVal = data && (data.eur_bs ?? data.eur ?? data.rate);
+          const rateValue = parseRateNumber(candidateVal);
+          if (rateValue && rateValue > 100) {
+            EUR_RATE_BS = rateValue;
+            eurUpdatedAt = data.updated_at || "";
+            eurSourceStatus = src.label;
+            if (document.getElementById("cartModal").classList.contains("open") && cart.length) refreshCartTotalsUi();
+            else updateRateLabel();
+            if (notifyUser) showToast(`Tasa Euro BCV sincronizada (${src.label})`);
+            return;
+          }
+        } catch (_) {}
+      }
+
+      EUR_RATE_BS = FALLBACK_EUR_RATE;
+      eurSourceStatus = "respaldo BCV";
+      if (document.getElementById("cartModal").classList.contains("open") && cart.length) refreshCartTotalsUi();
+      else updateRateLabel();
+      if (notifyUser) showToast("No se pudo leer tasa.json; usando respaldo BCV");
     }
 
     function renderCategoryBars() {
@@ -1017,7 +1040,7 @@
         `• Nombre: ${currentUser.name}`, `• Teléfono: ${currentUser.phone}`, `• Ciudad/Zona: ${currentUser.city}`,
         "", "*Productos:*", itemsText, "",
         `*Total a pagar (Bs.):* ${totalBs}`,
-        `*Tasa Euro aplicada:* ${Number(EUR_RATE_BS).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 8 })} Bs.`,
+        `*Tasa Euro BCV aplicada:* ${Number(EUR_RATE_BS).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 8 })} Bs.`,
         `*Subtotal USD:* ${totalUsd}`,
         "*Método:* Pago Móvil (Banco de Venezuela)",
         `• Referencia: ${ref}`,
@@ -1031,6 +1054,7 @@
 
     initBannerCarousel();
     loadAutomatedEuroRate(false);
+    setInterval(() => loadAutomatedEuroRate(false), 15 * 60 * 1000);
     renderCategoryBars();
     renderCatalog();
   </script>
