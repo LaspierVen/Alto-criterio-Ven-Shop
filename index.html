@@ -216,7 +216,15 @@
     .section-header h3 { font-size: 1.25rem; font-weight: 800; }
     .count-text { font-size: 0.85rem; color: var(--muted); }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px; }
+    /* Grid de Colecciones: tamaño original */
+    .grid-collections { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+
+    /* Grid de Productos individuales: de a 2 cuadros (izquierda y derecha) en móvil y más compacto */
+    .grid-individuals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    @media (min-width: 768px) {
+      .grid-individuals { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+    }
+
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between;
@@ -230,6 +238,19 @@
     .card-footer { padding: 0 16px 16px; display: flex; gap: 8px; align-items: center; justify-content: center; }
     .card-footer .btn { flex: 1; justify-content: center; }
     .card-footer .qty-stepper { width: 100%; }
+
+    /* Estilos compactos exclusivos para tarjetas de productos individuales */
+    .grid-individuals .card { border-radius: 14px; }
+    .grid-individuals .card-img { height: 155px; max-height: 155px; padding: 4px; }
+    .grid-individuals .card-body { padding: 10px; gap: 4px; }
+    .grid-individuals .card-meta { font-size: 0.64rem; gap: 4px; }
+    .grid-individuals .card-title { font-size: 0.86rem; line-height: 1.2; }
+    .grid-individuals .card-desc { display: none; }
+    .grid-individuals .card-price { font-size: 0.98rem; margin-top: 0; }
+    .grid-individuals .card-footer { padding: 0 10px 10px; }
+    .grid-individuals .qty-stepper { padding: 3px 5px; gap: 4px; }
+    .grid-individuals .qty-btn { width: 26px; height: 26px; font-size: 0.95rem; }
+    .grid-individuals .qty-circle-badge { min-width: 26px; height: 26px; font-size: 0.8rem; }
 
     .qty-stepper {
       display: inline-flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -391,21 +412,21 @@
       <div class="subcat-bar" id="subCategoryBar"></div>
     </section>
 
-    <!-- 1. Apartado de Colecciones (solo portadas con sus 8 equipos por dentro) -->
+    <!-- 1. Apartado de Colecciones (tamaño normal) -->
     <section class="catalog-section" id="collectionsSection">
       <div class="section-header">
         <h3>Colecciones</h3>
         <span class="count-text" id="collectionsCount"></span>
       </div>
-      <div class="grid" id="collectionsGrid"></div>
+      <div class="grid-collections" id="collectionsGrid"></div>
     </section>
 
-    <!-- 2. Apartado de Productos Individuales (sin título de sección) -->
+    <!-- 2. Apartado de Productos Individuales (sin título, 2 por fila en móvil) -->
     <section class="catalog-section" id="individualSection">
       <div class="section-header">
         <span class="count-text" id="individualCount"></span>
       </div>
-      <div class="grid" id="individualGrid"></div>
+      <div class="grid-individuals" id="individualGrid"></div>
     </section>
   </main>
 
