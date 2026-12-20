@@ -254,7 +254,7 @@
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: var(--surface); color: var(--ink); border-radius: 20px; max-width: 760px; width: 100%;
+      background: var(--surface); color: var(--ink); border-radius: 20px; max-width: 780px; width: 100%;
       max-height: 92vh; overflow-y: auto; padding: 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.35);
       display: grid; gap: 14px; border: 1px solid var(--border);
     }
@@ -263,6 +263,7 @@
     .close-btn { background: var(--surface-alt); color: var(--ink); border: none; border-radius: 8px; width: 34px; height: 34px; font-size: 1.1rem; cursor: pointer; font-weight: 700; }
 
     .teams-grid-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    @media (max-width: 560px) { .teams-grid-2col { grid-template-columns: 1fr; } }
     .team-card {
       border: 2px solid var(--border); border-radius: 14px; padding: 10px; background: var(--surface);
       display: flex; flex-direction: column; justify-content: space-between; gap: 8px; text-align: left;
@@ -272,6 +273,13 @@
     .team-card img { width: 100%; height: auto; max-height: 240px; object-fit: contain; border-radius: 10px; background: var(--card-img-bg); padding: 4px; display: block; }
     .team-name { font-size: 0.88rem; font-weight: 800; line-height: 1.25; color: var(--ink); }
     .team-price { font-size: 0.92rem; font-weight: 800; color: var(--team-price-color); }
+
+    .version-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .version-pill {
+      border: 1px solid var(--border); background: var(--surface-alt); color: var(--ink);
+      border-radius: 999px; padding: 4px 10px; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+    .version-pill.active { background: var(--purple-grad); color: #fff; border-color: #8b5cf6; }
 
     .variant-group { display: grid; gap: 6px; }
     .variant-group label { font-size: 0.84rem; font-weight: 700; }
@@ -383,7 +391,7 @@
           type="search"
           id="searchInput"
           class="input"
-          placeholder="Buscar colección o equipo (ej. Gorras LVBP, Sudaderas, Leones...)"
+          placeholder="Buscar colección o equipo (ej. Gorras LVBP, Sudaderas, Suéteres, Leones...)"
           oninput="renderCatalog()"
         />
         <button class="btn btn-outline" onclick="resetFilters()">Limpiar</button>
@@ -405,11 +413,11 @@
   <div class="modal-backdrop" id="lvbpModal">
     <div class="modal">
       <div class="modal-head">
-        <h4 id="lvbpModalTitle">Gorras de la LVBP — Elige tu equipo ($9.00)</h4>
+        <h4 id="lvbpModalTitle">Colección LVBP</h4>
         <button class="close-btn" onclick="closeModal('lvbpModal')">&times;</button>
       </div>
 
-      <p style="font-size:0.85rem; color:var(--muted);">
+      <p id="lvbpModalHint" style="font-size:0.85rem; color:var(--muted);">
         Usa los botones <strong>-</strong> y <strong>+</strong> en cada equipo para sumar o restar unidades (el circulito marca la cantidad elegida):
       </p>
 
@@ -514,6 +522,7 @@
 
   <script>
     const WHATSAPP_NUMBER = "584242132354";
+    const SUETER_LVBP_PRICE = 15.00;
     // Respaldo alineado con la tasa Euro BCV de referencia (nunca 55 Bs.)
     const FALLBACK_EUR_RATE = 1011.447229;
     let EUR_RATE_BS = FALLBACK_EUR_RATE;
@@ -624,9 +633,111 @@
       { id: "bravos", name: "Sudaderas de Bravos de Margarita", price: 12.00, image: "Productos/Sudaderas/Sudaderas%20LVBP/SAVE_20261219_202309.jpg" }
     ];
 
+    const LVBP_SUETERES_TEAMS = [
+      {
+        id: "leones",
+        name: "Suéter de Leones del Caracas",
+        price: SUETER_LVBP_PRICE,
+        versions: [
+          { id: "v1", label: "Diseño 1", image: "Productos/Sueteres%20LVBP/SAVE_20261219_202103.jpg" },
+          { id: "v2", label: "Diseño 2", image: "Productos/Sueteres%20LVBP/SAVE_20261219_202057.jpg" },
+          { id: "v3", label: "Diseño 3", image: "Productos/Sueteres%20LVBP/SAVE_20261219_202108.jpg" }
+        ]
+      },
+      {
+        id: "magallanes",
+        name: "Suéter de Navegantes del Magallanes",
+        price: SUETER_LVBP_PRICE,
+        versions: [
+          { id: "v1", label: "Diseño 1", image: "Productos/Sueteres%20LVBP/SAVE_20261219_202114.jpg" },
+          { id: "v2", label: "Diseño 2", image: "Productos/Sueteres%20LVBP/SAVE_20261219_202126.jpg" },
+          { id: "v3", label: "Diseño 3", image: "Productos/Sueteres%20LVBP/SAVE_20261219_202121.jpg" }
+        ]
+      },
+      {
+        id: "caribes",
+        name: "Suéter de Caribes de Anzoátegui",
+        price: SUETER_LVBP_PRICE,
+        versions: [
+          { id: "v1", label: "Diseño 1", image: "Productos/Sueteres%20LVBP/SAVE_20261219_202038.jpg" },
+          { id: "v2", label: "Diseño 2", image: "Productos/Sueteres%20LVBP/SAVE_20261219_202046.jpg" },
+          { id: "v3", label: "Diseño 3", image: "Productos/Sueteres%20LVBP/SAVE_20261219_202052.jpg" }
+        ]
+      },
+      {
+        id: "tigres",
+        name: "Suéter de Tigres de Aragua",
+        price: SUETER_LVBP_PRICE,
+        versions: [
+          { id: "v1", label: "Diseño 1", image: "Productos/Sueteres%20LVBP/SAVE_20261219_202152.jpg" },
+          { id: "v2", label: "Diseño 2", image: "Productos/Sueteres%20LVBP/SAVE_20261219_202200.jpg" },
+          { id: "v3", label: "Diseño 3", image: "Productos/Sueteres%20LVBP/SAVE_20261219_202206.jpg" }
+        ]
+      },
+      {
+        id: "cardenales",
+        name: "Suéter de Cardenales de Lara",
+        price: SUETER_LVBP_PRICE,
+        versions: [
+          { id: "v1", label: "Diseño 1", image: "Productos/Sueteres%20LVBP/SAVE_20261219_202017.jpg" },
+          { id: "v2", label: "Diseño 2", image: "Productos/Sueteres%20LVBP/SAVE_20261219_202025.jpg" },
+          { id: "v3", label: "Diseño 3", image: "Productos/Sueteres%20LVBP/SAVE_20261219_202032.jpg" }
+        ]
+      },
+      {
+        id: "tiburones",
+        name: "Suéter de Tiburones de la Guaira",
+        price: SUETER_LVBP_PRICE,
+        versions: [
+          { id: "v1", label: "Diseño 1", image: "Productos/Sueteres%20LVBP/SAVE_20261219_202134.jpg" },
+          { id: "v2", label: "Diseño 2", image: "Productos/Sueteres%20LVBP/SAVE_20261219_202139.jpg" },
+          { id: "v3", label: "Diseño 3", image: "Productos/Sueteres%20LVBP/SAVE_20261219_202144.jpg" }
+        ]
+      },
+      {
+        id: "aguilas",
+        name: "Suéter de Águilas del Zulia",
+        price: SUETER_LVBP_PRICE,
+        versions: [
+          { id: "v1", label: "Diseño 1", image: "Productos/Sueteres%20LVBP/SAVE_20261219_201934.jpg" },
+          { id: "v2", label: "Diseño 2", image: "Productos/Sueteres%20LVBP/SAVE_20261219_201941.jpg" },
+          { id: "v3", label: "Diseño 3", image: "Productos/Sueteres%20LVBP/SAVE_20261219_201951.jpg" }
+        ]
+      },
+      {
+        id: "bravos",
+        name: "Suéter de Bravos de Margarita",
+        price: SUETER_LVBP_PRICE,
+        versions: [
+          { id: "v1", label: "Diseño 1", image: "Productos/Sueteres%20LVBP/SAVE_20261219_201957.jpg" },
+          { id: "v2", label: "Diseño 2", image: "Productos/Sueteres%20LVBP/SAVE_20261219_202004.jpg" },
+          { id: "v3", label: "Diseño 3", image: "Productos/Sueteres%20LVBP/SAVE_20261219_202010.jpg" }
+        ]
+      }
+    ];
+
     const COLLECTIONS = {
-      "gorras-lvbp": { productId: "gorras-lvbp", title: "Gorras de la LVBP — Elige tu equipo ($9.00)", labelPlural: "gorra", teams: LVBP_GORRAS_TEAMS },
-      "sudaderas-lvbp": { productId: "sudaderas-lvbp", title: "Sudaderas de la LVBP — Elige tu equipo ($12.00)", labelPlural: "sudadera", teams: LVBP_SUDADERAS_TEAMS }
+      "gorras-lvbp": {
+        productId: "gorras-lvbp",
+        subcategory: "Gorras",
+        title: "Gorras de la LVBP — Elige tu equipo ($9.00)",
+        labelPlural: "gorra",
+        teams: LVBP_GORRAS_TEAMS
+      },
+      "sudaderas-lvbp": {
+        productId: "sudaderas-lvbp",
+        subcategory: "Sudaderas",
+        title: "Sudaderas de la LVBP — Elige tu equipo ($12.00)",
+        labelPlural: "sudadera",
+        teams: LVBP_SUDADERAS_TEAMS
+      },
+      "sueteres-lvbp": {
+        productId: "sueteres-lvbp",
+        subcategory: "Suéteres",
+        title: `Suéteres de la LVBP — 3 diseños por equipo ($${SUETER_LVBP_PRICE.toFixed(2)})`,
+        labelPlural: "suéter",
+        teams: LVBP_SUETERES_TEAMS
+      }
     };
 
     const COLLECTION_COVERS = [
@@ -647,6 +758,15 @@
         price: 12.00,
         image: "Productos/Sudaderas/Sudaderas%20LVBP/SAVE_20261219_202256.jpg",
         description: "Colección con las 8 sudaderas deportivas de la LVBP."
+      },
+      {
+        id: "sueteres-lvbp",
+        name: "Suéteres de la LVBP",
+        category: "Textil",
+        subcategory: "Suéteres",
+        price: SUETER_LVBP_PRICE,
+        image: "Productos/Sueteres%20LVBP/1797739258244.jpg",
+        description: "Colección con los 8 equipos y 3 diseños exclusivos por equipo."
       }
     ];
 
@@ -656,7 +776,8 @@
     let currentUser = null;
     let activeCollectionId = "gorras-lvbp";
     let selectedTeamId = LVBP_GORRAS_TEAMS[0].id;
-    let teamQuantities = {};
+    let selectedVersionByTeam = {};
+    let modalQuantities = {};
     let receiptFileName = "";
 
     function normalizeSearchText(str) {
@@ -814,19 +935,36 @@
         : `<div class="empty-state">No encontramos colecciones con ese filtro. Toca <strong>Limpiar</strong> para ver todas.</div>`;
     }
 
+    function getTeamVersion(team) {
+      if (!team.versions || !team.versions.length) return null;
+      const activeId = selectedVersionByTeam[team.id] || team.versions[0].id;
+      return team.versions.find(v => v.id === activeId) || team.versions[0];
+    }
+
+    function getVariantKey(col, team) {
+      const ver = getTeamVersion(team);
+      return ver ? `${col.productId}:${team.id}:${ver.id}` : `${col.productId}:${team.id}`;
+    }
+
     function openCollectionModal(collectionId) {
       const col = COLLECTIONS[collectionId] || COLLECTIONS["gorras-lvbp"];
       activeCollectionId = col.productId;
       document.getElementById("lvbpModalTitle").textContent = col.title;
 
+      const hasVersions = col.teams.some(t => Array.isArray(t.versions) && t.versions.length > 0);
+      document.getElementById("lvbpModalHint").innerHTML = hasVersions
+        ? "Elige <strong>Diseño 1, Diseño 2 o Diseño 3</strong> en cada equipo y usa <strong>-</strong> y <strong>+</strong> para sumar unidades:"
+        : "Usa los botones <strong>-</strong> y <strong>+</strong> en cada equipo para sumar o restar unidades (el circulito marca la cantidad elegida):";
+
       selectedTeamId = col.teams[0].id;
-      teamQuantities = {};
+      modalQuantities = {};
       cart.forEach(item => {
         if (item.productId === col.productId && item.teamId) {
-          teamQuantities[item.teamId] = (teamQuantities[item.teamId] || 0) + Number(item.qty || 1);
+          const vKey = item.versionId ? `${col.productId}:${item.teamId}:${item.versionId}` : `${col.productId}:${item.teamId}`;
+          modalQuantities[vKey] = (modalQuantities[vKey] || 0) + Number(item.qty || 1);
+          if (item.versionId) selectedVersionByTeam[item.teamId] = item.versionId;
         }
       });
-      if (Object.keys(teamQuantities).length === 0) teamQuantities[selectedTeamId] = 1;
 
       document.getElementById("teamNote").value = "";
       renderLvbpTeamsGrid();
@@ -834,12 +972,24 @@
       document.getElementById("lvbpModal").classList.add("open");
     }
 
-    function changeTeamQty(teamId, delta, event) {
+    function selectTeamVersion(teamId, versionId, event) {
       if (event) event.stopPropagation();
       selectedTeamId = teamId;
-      const next = Math.max(0, Number(teamQuantities[teamId] || 0) + delta);
-      if (next === 0) delete teamQuantities[teamId];
-      else teamQuantities[teamId] = next;
+      selectedVersionByTeam[teamId] = versionId;
+      renderLvbpTeamsGrid();
+      updateLvbpModalButton();
+    }
+
+    function changeTeamQty(teamId, delta, event) {
+      if (event) event.stopPropagation();
+      const col = COLLECTIONS[activeCollectionId] || COLLECTIONS["gorras-lvbp"];
+      const team = col.teams.find(t => t.id === teamId);
+      if (!team) return;
+      selectedTeamId = teamId;
+      const vKey = getVariantKey(col, team);
+      const next = Math.max(0, Number(modalQuantities[vKey] || 0) + delta);
+      if (next === 0) delete modalQuantities[vKey];
+      else modalQuantities[vKey] = next;
       renderLvbpTeamsGrid();
       updateLvbpModalButton();
     }
@@ -849,9 +999,17 @@
       const btn = document.getElementById("lvbpAddBtn");
       let totalUnits = 0, totalUsd = 0;
       col.teams.forEach(team => {
-        const qty = Number(teamQuantities[team.id] || 0);
-        totalUnits += qty;
-        totalUsd += qty * Number(team.price || 0);
+        if (team.versions && team.versions.length) {
+          team.versions.forEach(ver => {
+            const qty = Number(modalQuantities[`${col.productId}:${team.id}:${ver.id}`] || 0);
+            totalUnits += qty;
+            totalUsd += qty * Number(team.price || 0);
+          });
+        } else {
+          const qty = Number(modalQuantities[`${col.productId}:${team.id}`] || 0);
+          totalUnits += qty;
+          totalUsd += qty * Number(team.price || 0);
+        }
       });
       btn.textContent = totalUnits > 0
         ? `Confirmar selección (${totalUnits} ${col.labelPlural}${totalUnits === 1 ? "" : "s"} · $${totalUsd.toFixed(2)})`
@@ -862,13 +1020,30 @@
       const col = COLLECTIONS[activeCollectionId] || COLLECTIONS["gorras-lvbp"];
       const grid = document.getElementById("lvbpTeamsGrid");
       grid.innerHTML = col.teams.map(team => {
-        const qty = Number(teamQuantities[team.id] || 0);
+        const ver = getTeamVersion(team);
+        const imgSrc = ver ? ver.image : team.image;
+        const vKey = getVariantKey(col, team);
+        const qty = Number(modalQuantities[vKey] || 0);
+        const teamTotalQty = ver
+          ? team.versions.reduce((sum, v) => sum + Number(modalQuantities[`${col.productId}:${team.id}:${v.id}`] || 0), 0)
+          : qty;
+
+        const versionSelectorHtml = ver
+          ? `<div class="version-pills" role="group" aria-label="Versiones de ${team.name}">
+               ${team.versions.map(v => {
+                 const vQty = Number(modalQuantities[`${col.productId}:${team.id}:${v.id}`] || 0);
+                 return `<button type="button" class="version-pill ${v.id === ver.id ? "active" : ""}" onclick="selectTeamVersion('${team.id}', '${v.id}', event)">${v.label}${vQty > 0 ? ` (${vQty})` : ""}</button>`;
+               }).join("")}
+             </div>`
+          : "";
+
         return `
-          <div class="team-card ${qty > 0 || team.id === selectedTeamId ? "selected" : ""}">
+          <div class="team-card ${teamTotalQty > 0 || team.id === selectedTeamId ? "selected" : ""}">
             <div class="team-card-top" onclick="pickTeam('${team.id}')">
-              <img src="${team.image}" alt="${team.name}" />
-              <span class="team-name">${team.name}</span>
+              <img src="${imgSrc}" alt="${team.name}${ver ? ` - ${ver.label}` : ""}" />
+              <span class="team-name">${team.name}${ver ? ` · ${ver.label}` : ""}</span>
               <span class="team-price">$${team.price.toFixed(2)}</span>
+              ${versionSelectorHtml}
             </div>
             <div class="qty-stepper" aria-label="Cantidad de ${team.name}">
               <button type="button" class="qty-btn" onclick="changeTeamQty('${team.id}', -1, event)" aria-label="Quitar uno">&minus;</button>
@@ -882,33 +1057,53 @@
 
     function pickTeam(teamId) {
       selectedTeamId = teamId;
-      if (!teamQuantities[teamId]) teamQuantities[teamId] = 1;
       renderLvbpTeamsGrid();
       updateLvbpModalButton();
     }
 
     function addSelectedTeamsToCart() {
       const col = COLLECTIONS[activeCollectionId] || COLLECTIONS["gorras-lvbp"];
-      const subcat = col.productId === "sudaderas-lvbp" ? "Sudaderas" : "Gorras";
       const note = document.getElementById("teamNote").value.trim();
       cart = cart.filter(item => item.productId !== col.productId);
 
       let addedCount = 0;
       col.teams.forEach(team => {
-        const qty = Number(teamQuantities[team.id] || 0);
-        if (qty > 0) {
-          cart.push({
-            key: `single-${col.productId}-${team.id}`,
-            productId: col.productId,
-            teamId: team.id,
-            name: team.name,
-            category: "Textil",
-            subcategory: subcat,
-            price: team.price,
-            qty,
-            note
+        if (team.versions && team.versions.length) {
+          team.versions.forEach(ver => {
+            const qty = Number(modalQuantities[`${col.productId}:${team.id}:${ver.id}`] || 0);
+            if (qty > 0) {
+              cart.push({
+                key: `single-${col.productId}-${team.id}-${ver.id}`,
+                productId: col.productId,
+                teamId: team.id,
+                versionId: ver.id,
+                versionLabel: ver.label,
+                name: `${team.name} (${ver.label})`,
+                category: "Textil",
+                subcategory: col.subcategory,
+                price: team.price,
+                qty,
+                note
+              });
+              addedCount += qty;
+            }
           });
-          addedCount += qty;
+        } else {
+          const qty = Number(modalQuantities[`${col.productId}:${team.id}`] || 0);
+          if (qty > 0) {
+            cart.push({
+              key: `single-${col.productId}-${team.id}`,
+              productId: col.productId,
+              teamId: team.id,
+              name: team.name,
+              category: "Textil",
+              subcategory: col.subcategory,
+              price: team.price,
+              qty,
+              note
+            });
+            addedCount += qty;
+          }
         }
       });
 
@@ -1025,7 +1220,7 @@
       else { userBtn.textContent = "Registrarse"; logoutBtn.style.display = "none"; }
     }
 
-    function logoutSession() { currentUser = null; cart = []; teamQuantities = {}; updateUserHeader(); updateCartBadge(); showToast("Sesión cerrada y datos limpiados"); }
+    function logoutSession() { currentUser = null; cart = []; modalQuantities = {}; updateUserHeader(); updateCartBadge(); showToast("Sesión cerrada y datos limpiados"); }
 
     function sendOrderToWhatsApp() {
       if (!cart.length) return;
