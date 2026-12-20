@@ -77,66 +77,37 @@
       max-width: 1200px; margin: 0 auto; padding: 14px 18px;
       display: flex; flex-direction: column; gap: 12px;
     }
-    .header-main-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    }
+    .header-main-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-    .brand-left-col {
-      display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0;
-    }
+    .brand-left-col { display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; }
     .brand-text { min-width: 0; }
 
-    /* Switch deslizante Modo Claro / Oscuro */
     .theme-switch {
-      position: relative;
-      width: 58px;
-      height: 30px;
-      padding: 0;
-      border-radius: 999px;
-      border: 1.5px solid #f59e0b;
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(254, 240, 138, 0.14));
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-shrink: 0;
+      position: relative; width: 58px; height: 30px; padding: 0; border-radius: 999px;
+      border: 1.5px solid #f59e0b; background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(254, 240, 138, 0.14));
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: space-between; flex-shrink: 0;
       transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
       box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25);
     }
-    .theme-switch-icon {
-      width: 14px;
-      height: 14px;
-      display: grid;
-      place-items: center;
-      z-index: 1;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-    }
+    .theme-switch-icon { width: 14px; height: 14px; display: grid; place-items: center; z-index: 1; transition: opacity 0.2s ease; }
     .theme-switch-icon.sun { margin-left: 7px; color: #fef08a; opacity: 1; }
     .theme-switch-icon.moon { margin-right: 7px; color: #c4b5fd; opacity: 0.45; }
     .theme-switch-thumb {
       position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 50%;
       background: var(--gold-grad); box-shadow: 0 2px 8px rgba(245, 158, 11, 0.55);
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease, box-shadow 0.25s ease;
-      z-index: 2;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease; z-index: 2;
     }
     body.dark-mode .theme-switch {
-      border-color: #a855f7;
-      background: linear-gradient(135deg, rgba(109, 40, 217, 0.35), rgba(168, 85, 247, 0.2));
+      border-color: #a855f7; background: linear-gradient(135deg, rgba(109, 40, 217, 0.35), rgba(168, 85, 247, 0.2));
       box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.35);
     }
-    body.dark-mode .theme-switch-thumb {
-      transform: translateX(28px);
-      background: var(--purple-grad);
-      box-shadow: 0 2px 10px rgba(168, 85, 247, 0.65);
-    }
+    body.dark-mode .theme-switch-thumb { transform: translateX(28px); background: var(--purple-grad); box-shadow: 0 2px 10px rgba(168, 85, 247, 0.65); }
     body.dark-mode .theme-switch-icon.sun { opacity: 0.45; }
     body.dark-mode .theme-switch-icon.moon { opacity: 1; }
 
     .brand-badge {
-      width: 50px; height: 50px; border-radius: 50%;
-      background: #ffffff; border: 2px solid rgba(245, 158, 11, 0.65);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); overflow: hidden;
-      display: grid; place-items: center; flex-shrink: 0;
+      width: 50px; height: 50px; border-radius: 50%; background: #ffffff; border: 2px solid rgba(245, 158, 11, 0.65);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25); overflow: hidden; display: grid; place-items: center; flex-shrink: 0;
     }
     .brand-badge img { width: 100%; height: 100%; object-fit: contain; transform: scale(1.22); display: block; }
     .brand h1 {
@@ -150,7 +121,7 @@
     .btn {
       border: none; border-radius: 10px; padding: 9px 14px; font-weight: 600;
       font-size: 0.86rem; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
-      transition: transform 0.12s ease, background 0.15s ease, filter 0.15s ease;
+      transition: transform 0.12s ease, background 0.15s ease;
     }
     .btn:active { transform: scale(0.98); }
     .btn-primary { background: #fff; color: #0f172a; }
@@ -168,25 +139,22 @@
     .btn-sm { padding: 6px 10px; font-size: 0.78rem; border-radius: 8px; }
     .cart-icon { width: 17px; height: 17px; flex-shrink: 0; }
 
-    /* Top Category Bar */
     .cat-nav { background: var(--cat-nav-bg); border-top: 1px solid rgba(255,255,255,0.08); padding: 10px 18px; }
     .cat-nav-inner { max-width: 1200px; margin: 0 auto; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
     .cat-pill {
       white-space: nowrap; background: rgba(255,255,255,0.08); color: #e2e8f0;
-      border: 1px solid rgba(255,255,255,0.12); border-radius: 999px;
-      padding: 7px 14px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.12); border-radius: 999px; padding: 7px 14px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
     }
     .cat-pill.active, .cat-pill:hover {
-      background: var(--purple-grad); color: #ffffff; border-color: #a855f7;
-      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
+      background: var(--purple-grad); color: #ffffff; border-color: #a855f7; box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
     }
 
-    .container { max-width: 1200px; margin: 18px auto 0; padding: 0 18px; }
+    .container { max-width: 1200px; margin: 18px auto 0; padding: 0 18px; display: grid; gap: 24px; }
 
     /* Carrusel */
     .banner-carousel {
       position: relative; width: 100%; height: 280px; border-radius: 20px; overflow: hidden;
-      box-shadow: var(--shadow); margin-bottom: 20px; background: #0f172a; user-select: none;
+      box-shadow: var(--shadow); background: #0f172a; user-select: none;
     }
     .banner-track { display: flex; width: 100%; height: 100%; transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
     .banner-slide {
@@ -217,7 +185,7 @@
     .banner-dot.active { width: 22px; background: var(--purple-grad); }
 
     @media (max-width: 640px) {
-      .banner-carousel { height: 155px; border-radius: 14px; margin-bottom: 16px; }
+      .banner-carousel { height: 155px; border-radius: 14px; }
       .banner-placeholder-title { font-size: 1.35rem; }
       .banner-placeholder-sub { font-size: 0.74rem; }
       .banner-arrow { width: 28px; height: 28px; font-size: 0.85rem; }
@@ -226,7 +194,7 @@
     /* Search & Subcategories */
     .filter-panel {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-      padding: 16px; box-shadow: var(--shadow); margin-bottom: 22px; display: grid; gap: 12px;
+      padding: 16px; box-shadow: var(--shadow); display: grid; gap: 12px;
     }
     .search-row { display: flex; gap: 10px; align-items: center; }
     .input {
@@ -242,12 +210,13 @@
     }
     .subcat-chip.active { background: var(--purple-grad); color: #fff; border-color: #8b5cf6; }
 
-    /* Products Grid */
-    .section-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; gap: 10px; flex-wrap: wrap; }
+    /* Secciones separadas: Colecciones y Productos Individuales */
+    .catalog-section { display: grid; gap: 14px; }
+    .section-header { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
     .section-header h3 { font-size: 1.25rem; font-weight: 800; }
     .count-text { font-size: 0.85rem; color: var(--muted); }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px; }
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between;
@@ -255,11 +224,12 @@
     .card-img { width: 100%; height: auto; max-height: 360px; object-fit: contain; background: var(--card-img-bg); display: block; padding: 6px; }
     .card-body { padding: 16px; display: grid; gap: 8px; }
     .card-meta { display: flex; justify-content: space-between; gap: 8px; font-size: 0.74rem; font-weight: 700; color: var(--card-meta-color); text-transform: uppercase; }
-    .card-title { font-size: 1.1rem; font-weight: 800; }
-    .card-desc { font-size: 0.86rem; color: var(--muted); }
-    .card-price { font-size: 1.2rem; font-weight: 800; color: var(--ink); margin-top: 2px; }
-    .card-footer { padding: 0 16px 16px; display: flex; gap: 8px; }
+    .card-title { font-size: 1.05rem; font-weight: 800; }
+    .card-desc { font-size: 0.84rem; color: var(--muted); }
+    .card-price { font-size: 1.18rem; font-weight: 800; color: var(--ink); margin-top: 2px; }
+    .card-footer { padding: 0 16px 16px; display: flex; gap: 8px; align-items: center; justify-content: center; }
     .card-footer .btn { flex: 1; justify-content: center; }
+    .card-footer .qty-stepper { width: 100%; }
 
     .qty-stepper {
       display: inline-flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -330,7 +300,7 @@
 
     .empty-state {
       grid-column: 1 / -1; background: var(--surface); border: 1px dashed var(--border);
-      border-radius: var(--radius); padding: 36px; text-align: center; color: var(--muted);
+      border-radius: var(--radius); padding: 28px; text-align: center; color: var(--muted);
     }
   </style>
 </head>
@@ -421,12 +391,22 @@
       <div class="subcat-bar" id="subCategoryBar"></div>
     </section>
 
-    <div class="section-header">
-      <h3 id="catalogTitle">Catálogo</h3>
-      <span class="count-text" id="catalogCount"></span>
-    </div>
+    <!-- 1. Apartado de Colecciones (solo portadas con sus 8 equipos por dentro) -->
+    <section class="catalog-section" id="collectionsSection">
+      <div class="section-header">
+        <h3>Colecciones</h3>
+        <span class="count-text" id="collectionsCount"></span>
+      </div>
+      <div class="grid" id="collectionsGrid"></div>
+    </section>
 
-    <section class="grid" id="catalogGrid"></section>
+    <!-- 2. Apartado de Productos Individuales (sin título de sección) -->
+    <section class="catalog-section" id="individualSection">
+      <div class="section-header">
+        <span class="count-text" id="individualCount"></span>
+      </div>
+      <div class="grid" id="individualGrid"></div>
+    </section>
   </main>
 
   <!-- Modal Colección LVBP -->
@@ -655,7 +635,7 @@
       "sudaderas-lvbp": { productId: "sudaderas-lvbp", title: "Sudaderas de la LVBP — Elige tu equipo ($12.00)", labelPlural: "sudadera", teams: LVBP_SUDADERAS_TEAMS }
     };
 
-    const PRODUCTS = [
+    const COLLECTION_COVERS = [
       {
         id: "gorras-lvbp",
         name: "Gorras de la LVBP",
@@ -663,8 +643,7 @@
         subcategory: "Gorras",
         price: 9.00,
         image: "Productos/Gorras%20LVBP/SAVE_20261011_215646.jpg",
-        description: "Toca para ver los 8 modelos de los equipos de la LVBP y elegir tu favorito.",
-        keywords: LVBP_GORRAS_TEAMS.map(t => t.name).join(" ") + " LVBP beisbol equipos"
+        description: "Colección con los 8 equipos de la LVBP."
       },
       {
         id: "sudaderas-lvbp",
@@ -673,12 +652,10 @@
         subcategory: "Sudaderas",
         price: 12.00,
         image: "Productos/Sudaderas/Sudaderas%20LVBP/SAVE_20261219_202256.jpg",
-        description: "Toca para ver las 8 sudaderas deportivas de los equipos de la LVBP y elegir tu favorita.",
-        keywords: LVBP_SUDADERAS_TEAMS.map(t => t.name).join(" ") + " LVBP beisbol equipos sudadera"
+        description: "Colección con las 8 sudaderas deportivas de la LVBP."
       }
     ];
 
-    // Catálogo plano de productos individuales para búsqueda exacta fuera de la colección
     const INDIVIDUAL_PRODUCTS = [
       ...LVBP_GORRAS_TEAMS.map(t => ({
         uid: `single-gorras-lvbp-${t.id}`,
@@ -689,7 +666,7 @@
         subcategory: "Gorras",
         price: t.price,
         image: t.image,
-        description: "Producto individual de la colección LVBP."
+        description: "Gorra individual de la colección LVBP."
       })),
       ...LVBP_SUDADERAS_TEAMS.map(t => ({
         uid: `single-sudaderas-lvbp-${t.id}`,
@@ -700,7 +677,7 @@
         subcategory: "Sudaderas",
         price: t.price,
         image: t.image,
-        description: "Sudadera deportiva individual de la colección LVBP."
+        description: "Sudadera individual de la colección LVBP."
       }))
     ];
 
@@ -739,6 +716,11 @@
     function getCartTotalUnits() { return cart.reduce((sum, item) => sum + Number(item.qty || 1), 0); }
     function getCartTotalUsd() { return cart.reduce((sum, item) => sum + (Number(item.price || 0) * Number(item.qty || 1)), 0); }
     function getCartTotalBs() { return getCartTotalUsd() * Number(EUR_RATE_BS || 0); }
+
+    function getSingleQtyInCart(uid) {
+      const found = cart.find(c => c.key === uid);
+      return found ? Number(found.qty || 0) : 0;
+    }
 
     function updateRateLabel() {
       const el = document.getElementById("eurRateLabel");
@@ -808,32 +790,60 @@
       const rawQuery = document.getElementById("searchInput").value.trim();
       const q = rawQuery.toLowerCase();
       const qNorm = normalizeSearchText(rawQuery);
-      const grid = document.getElementById("catalogGrid");
-      const titleEl = document.getElementById("catalogTitle");
-      const countEl = document.getElementById("catalogCount");
+      const terms = qNorm.split(" ").filter(Boolean);
 
-      // Si hay búsqueda escrita, priorizar productos individuales exactos/coincidentes fuera de la colección
-      if (q) {
-        const terms = qNorm.split(" ").filter(Boolean);
-        const singleMatches = INDIVIDUAL_PRODUCTS.filter(item => {
-          const matchCat = activeCategory === "Todos" || item.category === activeCategory;
-          const matchSub = activeSubcategory === "Todas" || item.subcategory === activeSubcategory;
-          if (!matchCat || !matchSub) return false;
-          const itemNorm = normalizeSearchText(item.name);
-          const exactOrPhrase = item.name.toLowerCase().includes(q) || itemNorm.includes(qNorm);
-          const allTerms = terms.length > 0 && terms.every(t => itemNorm.includes(t));
-          return exactOrPhrase || allTerms;
-        });
+      const filteredCollections = COLLECTION_COVERS.filter(c => {
+        const matchCat = activeCategory === "Todos" || c.category === activeCategory;
+        const matchSub = activeSubcategory === "Todas" || c.subcategory === activeSubcategory;
+        return matchCat && matchSub;
+      });
 
-        titleEl.textContent = `Resultados para "${rawQuery}"`;
-        countEl.textContent = `${singleMatches.length} producto(s)`;
+      document.getElementById("collectionsCount").textContent = `${filteredCollections.length} colección(es)`;
+      const collectionsGrid = document.getElementById("collectionsGrid");
+      collectionsGrid.innerHTML = filteredCollections.length
+        ? filteredCollections.map(c => `
+            <article class="card">
+              <div>
+                <img src="${c.image}" alt="${c.name}" class="card-img" onclick="openCollectionModal('${c.id}')" style="cursor:pointer;" />
+                <div class="card-body">
+                  <div class="card-meta">
+                    <span>${c.category}</span>
+                    <span>${c.subcategory}</span>
+                  </div>
+                  <h4 class="card-title">${c.name}</h4>
+                  <p class="card-desc">${c.description}</p>
+                  <div class="card-price">$${c.price.toFixed(2)}</div>
+                </div>
+              </div>
+              <div class="card-footer">
+                <button class="btn btn-dark" onclick="openCollectionModal('${c.id}')">Ver los 8 equipos</button>
+              </div>
+            </article>
+          `).join("")
+        : `<div class="empty-state">No hay colecciones en este filtro.</div>`;
 
-        if (!singleMatches.length) {
-          grid.innerHTML = `<div class="empty-state">No encontramos productos con ese nombre exacto. Toca <strong>Limpiar</strong> para ver las colecciones de la LVBP.</div>`;
-          return;
-        }
+      const filteredSingles = INDIVIDUAL_PRODUCTS.filter(item => {
+        const matchCat = activeCategory === "Todos" || item.category === activeCategory;
+        const matchSub = activeSubcategory === "Todas" || item.subcategory === activeSubcategory;
+        if (!matchCat || !matchSub) return false;
+        if (!q) return true;
+        const itemNorm = normalizeSearchText(item.name);
+        const exactOrPhrase = item.name.toLowerCase().includes(q) || itemNorm.includes(qNorm);
+        const allTerms = terms.length > 0 && terms.every(t => itemNorm.includes(t));
+        return exactOrPhrase || allTerms;
+      });
 
-        grid.innerHTML = singleMatches.map(item => `
+      document.getElementById("individualCount").textContent = `${filteredSingles.length} producto(s)`;
+
+      const individualGrid = document.getElementById("individualGrid");
+      if (!filteredSingles.length) {
+        individualGrid.innerHTML = `<div class="empty-state">No encontramos productos con ese nombre. Toca <strong>Limpiar</strong> para ver todos.</div>`;
+        return;
+      }
+
+      individualGrid.innerHTML = filteredSingles.map(item => {
+        const qty = getSingleQtyInCart(item.uid);
+        return `
           <article class="card">
             <div>
               <img src="${item.image}" alt="${item.name}" class="card-img" />
@@ -848,84 +858,58 @@
               </div>
             </div>
             <div class="card-footer">
-              <button class="btn btn-dark" onclick="addSingleItemToCart('${item.uid}')">Agregar al carrito</button>
+              <div class="qty-stepper" aria-label="Cantidad de ${item.name}">
+                <button type="button" class="qty-btn" onclick="changeSingleQty('${item.uid}', -1)" aria-label="Quitar uno">&minus;</button>
+                <span class="qty-circle-badge ${qty > 0 ? "has-qty" : ""}">${qty}</span>
+                <button type="button" class="qty-btn" onclick="changeSingleQty('${item.uid}', 1)" aria-label="Agregar uno">+</button>
+              </div>
             </div>
           </article>
-        `).join("");
-        return;
-      }
-
-      const filtered = PRODUCTS.filter(p => {
-        const matchCat = activeCategory === "Todos" || p.category === activeCategory;
-        const matchSub = activeSubcategory === "Todas" || p.subcategory === activeSubcategory;
-        return matchCat && matchSub;
-      });
-
-      if (activeCategory === "Todos") titleEl.textContent = "Productos disponibles";
-      else titleEl.textContent = activeSubcategory === "Todas" ? activeCategory : `${activeCategory} · ${activeSubcategory}`;
-
-      countEl.textContent = `${filtered.length} producto(s)`;
-
-      if (!filtered.length) {
-        grid.innerHTML = `<div class="empty-state">No encontramos productos con ese filtro. Toca <strong>Limpiar</strong> para ver las colecciones de la LVBP.</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(p => `
-        <article class="card">
-          <div>
-            <img src="${p.image}" alt="${p.name}" class="card-img" onclick="openCollectionModal('${p.id}')" style="cursor:pointer;" />
-            <div class="card-body">
-              <div class="card-meta">
-                <span>${p.category}</span>
-                <span>${p.subcategory}</span>
-              </div>
-              <h4 class="card-title">${p.name}</h4>
-              <p class="card-desc">${p.description}</p>
-              <div class="card-price">$${p.price.toFixed(2)}</div>
-            </div>
-          </div>
-          <div class="card-footer">
-            <button class="btn btn-dark" onclick="openCollectionModal('${p.id}')">Ver los 8 equipos</button>
-          </div>
-        </article>
-      `).join("");
+        `;
+      }).join("");
     }
 
-    function addSingleItemToCart(uid) {
+    function changeSingleQty(uid, delta) {
       const item = INDIVIDUAL_PRODUCTS.find(p => p.uid === uid);
       if (!item) return;
 
-      const existing = cart.find(c => c.key === item.uid);
-      if (existing) {
-        existing.qty = Number(existing.qty || 1) + 1;
+      const idx = cart.findIndex(c => c.key === item.uid);
+      if (idx === -1) {
+        if (delta > 0) {
+          cart.push({
+            key: item.uid,
+            productId: item.collectionId,
+            teamId: item.teamId,
+            name: item.name,
+            category: item.category,
+            subcategory: item.subcategory,
+            price: item.price,
+            qty: 1,
+            note: ""
+          });
+          showToast(`Agregado: ${item.name}`);
+        }
       } else {
-        cart.push({
-          key: item.uid,
-          productId: item.collectionId,
-          teamId: item.teamId,
-          name: item.name,
-          category: item.category,
-          subcategory: item.subcategory,
-          price: item.price,
-          qty: 1,
-          note: ""
-        });
+        const nextQty = Number(cart[idx].qty || 1) + delta;
+        if (nextQty <= 0) {
+          cart.splice(idx, 1);
+          showToast(`Quitado: ${item.name}`);
+        } else {
+          cart[idx].qty = nextQty;
+          showToast(`${item.name}: ${nextQty}`);
+        }
       }
+
       updateCartBadge();
-      showToast(`Agregado: ${item.name}`);
+      renderCatalog();
     }
 
-    function openCollectionModal(collectionId, preselectQuery = "") {
+    function openCollectionModal(collectionId) {
       const col = COLLECTIONS[collectionId] || COLLECTIONS["gorras-lvbp"];
       activeCollectionId = col.productId;
       document.getElementById("lvbpModalTitle").textContent = col.title;
 
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const searchTerm = (preselectQuery || q).trim();
-      const matchingTeam = searchTerm ? col.teams.find(t => t.name.toLowerCase().includes(searchTerm)) : null;
-
-      selectedTeamId = matchingTeam ? matchingTeam.id : col.teams[0].id;
+      selectedTeamId = col.teams[0].id;
       teamQuantities = {};
       cart.forEach(item => {
         if (item.productId === col.productId && item.teamId) {
@@ -1004,7 +988,7 @@
         const qty = Number(teamQuantities[team.id] || 0);
         if (qty > 0) {
           cart.push({
-            key: `${col.productId}-${team.id}-${note}`,
+            key: `single-${col.productId}-${team.id}`,
             productId: col.productId,
             teamId: team.id,
             name: team.name,
@@ -1019,6 +1003,7 @@
       });
 
       updateCartBadge();
+      renderCatalog();
       closeModal("lvbpModal");
       showToast(addedCount > 0 ? `Carrito actualizado (${addedCount} ${col.labelPlural}${addedCount === 1 ? "" : "s"})` : "Selección vacía");
     }
@@ -1030,7 +1015,7 @@
       const checkout = document.getElementById("checkoutSection");
 
       if (!cart.length) {
-        list.innerHTML = `<p style="color:var(--muted); text-align:center; padding:18px;">Tu carrito está vacío. Toca "Ver los 8 equipos" o busca un producto exacto para agregar.</p>`;
+        list.innerHTML = `<p style="color:var(--muted); text-align:center; padding:18px;">Tu carrito está vacío. Usa los botones +/- en cualquier producto o abre una colección.</p>`;
         checkout.style.display = "none";
       } else {
         list.innerHTML = cart.map((item, idx) => {
@@ -1067,10 +1052,16 @@
       if (nextQty <= 0) cart.splice(index, 1);
       else cart[index].qty = nextQty;
       updateCartBadge();
+      renderCatalog();
       openCartModal();
     }
 
-    function removeCartItem(index) { cart.splice(index, 1); updateCartBadge(); openCartModal(); }
+    function removeCartItem(index) {
+      cart.splice(index, 1);
+      updateCartBadge();
+      renderCatalog();
+      openCartModal();
+    }
 
     function copyText(text, message) {
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast(message)).catch(() => fallbackCopy(text, message));
@@ -1127,7 +1118,7 @@
       else { userBtn.textContent = "Registrarse"; logoutBtn.style.display = "none"; }
     }
 
-    function logoutSession() { currentUser = null; cart = []; teamQuantities = {}; updateUserHeader(); updateCartBadge(); showToast("Sesión cerrada y datos limpiados"); }
+    function logoutSession() { currentUser = null; cart = []; teamQuantities = {}; updateUserHeader(); updateCartBadge(); renderCatalog(); showToast("Sesión cerrada y datos limpiados"); }
 
     function sendOrderToWhatsApp() {
       if (!cart.length) return;
