@@ -468,7 +468,7 @@
     .modal-head h4 { font-size: 1.1rem; font-weight: 800; }
     .close-btn { background: var(--surface-alt); color: var(--ink); border: none; border-radius: 8px; width: 34px; height: 34px; font-size: 1.1rem; cursor: pointer; font-weight: 700; }
 
-    /* Cuadrícula de 2 en 2 para las 8 gorras de la LVBP con imagen completa */
+    /* Cuadrícula de 2 en 2 para las 8 colecciones LVBP con imagen completa */
     .teams-grid-2col {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -647,7 +647,7 @@
           type="search"
           id="searchInput"
           class="input"
-          placeholder="Buscar producto o equipo (ej. Gorras de la LVBP, Leones, Magallanes, Cardenales...)"
+          placeholder="Buscar producto o equipo (ej. Gorras de la LVBP, Sudaderas de la LVBP, Leones, Magallanes...)"
           oninput="renderCatalog()"
         />
         <button class="btn btn-outline" onclick="resetFilters()">Limpiar</button>
@@ -663,11 +663,11 @@
     <section class="grid" id="catalogGrid"></section>
   </main>
 
-  <!-- Modal de los 8 Equipos de la LVBP (2 en 2) -->
+  <!-- Modal Colección LVBP (Gorras o Sudaderas, 2 en 2) -->
   <div class="modal-backdrop" id="lvbpModal">
     <div class="modal">
       <div class="modal-head">
-        <h4>Gorras de la LVBP — Elige tu equipo ($9.00)</h4>
+        <h4 id="lvbpModalTitle">Gorras de la LVBP — Elige tu equipo ($9.00)</h4>
         <button class="close-btn" onclick="closeModal('lvbpModal')">&times;</button>
       </div>
 
@@ -683,7 +683,7 @@
       </div>
 
       <button type="button" class="btn btn-dark" id="lvbpAddBtn" onclick="addSelectedTeamsToCart()">
-        Agregar gorras seleccionadas al carrito
+        Agregar selección al carrito
       </button>
     </div>
   </div>
@@ -915,7 +915,7 @@
       "Material POP Corporativo": ["Chemises", "Gorras", "Termos", "Franelas", "Sudaderas", "Tazas corporativas"]
     };
 
-    const LVBP_TEAMS = [
+    const LVBP_GORRAS_TEAMS = [
       { id: "leones", name: "Gorra de los leones del Caracas", price: 9.00, image: "Productos/Gorras%20LVBP/SAVE_20261011_215729.jpg" },
       { id: "magallanes", name: "Gorra de los Navegantes del Magallanes", price: 9.00, image: "Productos/Gorras%20LVBP/SAVE_20261011_215735.jpg" },
       { id: "caribes", name: "Gorra de los Caribes de Anzoátegui", price: 9.00, image: "Productos/Gorras%20LVBP/SAVE_20261011_215722.jpg" },
@@ -926,6 +926,32 @@
       { id: "bravos", name: "Gorra de los Bravos de Margarita", price: 9.00, image: "Productos/Gorras%20LVBP/SAVE_20261015_174744.jpg" }
     ];
 
+    const LVBP_SUDADERAS_TEAMS = [
+      { id: "leones", name: "Sudaderas de Leones del Caracas", price: 9.00, image: "Productos/Sudaderas/Sudaderas%20LVBP/SAVE_20261219_202327.jpg" },
+      { id: "magallanes", name: "Sudaderas de Navegantes del Magallanes", price: 9.00, image: "Productos/Sudaderas/Sudaderas%20LVBP/SAVE_20261219_202333.jpg" },
+      { id: "caribes", name: "Sudaderas de Caribes de Anzoátegui", price: 9.00, image: "Productos/Sudaderas/Sudaderas%20LVBP/SAVE_20261219_202320.jpg" },
+      { id: "tigres", name: "Sudaderas de Tigres de Aragua", price: 9.00, image: "Productos/Sudaderas/Sudaderas%20LVBP/SAVE_20261219_202349.jpg" },
+      { id: "cardenales", name: "Sudaderas de Cardenales de Lara", price: 9.00, image: "Productos/Sudaderas/Sudaderas%20LVBP/SAVE_20261219_202314.jpg" },
+      { id: "tiburones", name: "Sudaderas de Tiburones de la Guaira", price: 9.00, image: "Productos/Sudaderas/Sudaderas%20LVBP/SAVE_20261219_202341.jpg" },
+      { id: "aguilas", name: "Sudaderas de Águilas del Zulia", price: 9.00, image: "Productos/Sudaderas/Sudaderas%20LVBP/SAVE_20261219_202303.jpg" },
+      { id: "bravos", name: "Sudaderas de Bravos de Margarita", price: 9.00, image: "Productos/Sudaderas/Sudaderas%20LVBP/SAVE_20261219_202309.jpg" }
+    ];
+
+    const COLLECTIONS = {
+      "gorras-lvbp": {
+        productId: "gorras-lvbp",
+        title: "Gorras de la LVBP — Elige tu equipo ($9.00)",
+        labelPlural: "gorra",
+        teams: LVBP_GORRAS_TEAMS
+      },
+      "sudaderas-lvbp": {
+        productId: "sudaderas-lvbp",
+        title: "Sudaderas de la LVBP — Elige tu equipo ($9.00)",
+        labelPlural: "sudadera",
+        teams: LVBP_SUDADERAS_TEAMS
+      }
+    };
+
     const PRODUCTS = [
       {
         id: "gorras-lvbp",
@@ -935,7 +961,17 @@
         price: 9.00,
         image: "Productos/Gorras%20LVBP/SAVE_20261011_215646.jpg",
         description: "Toca para ver los 8 modelos de los equipos de la LVBP y elegir tu favorito.",
-        keywords: LVBP_TEAMS.map(t => t.name).join(" ") + " LVBP beisbol equipos"
+        keywords: LVBP_GORRAS_TEAMS.map(t => t.name).join(" ") + " LVBP beisbol equipos"
+      },
+      {
+        id: "sudaderas-lvbp",
+        name: "Sudaderas de la LVBP",
+        category: "Textil",
+        subcategory: "Sudaderas",
+        price: 9.00,
+        image: "Productos/Sudaderas/Sudaderas%20LVBP/SAVE_20261219_202256.jpg",
+        description: "Toca para ver las 8 sudaderas deportivas de los equipos de la LVBP y elegir tu favorita.",
+        keywords: LVBP_SUDADERAS_TEAMS.map(t => t.name).join(" ") + " LVBP beisbol equipos sudadera"
       }
     ];
 
@@ -943,8 +979,9 @@
     let activeSubcategory = "Todas";
     let cart = [];
     let currentUser = null;
-    let selectedTeamId = LVBP_TEAMS[0].id;
-    let teamQuantities = { leones: 1 };
+    let activeCollectionId = "gorras-lvbp";
+    let selectedTeamId = LVBP_GORRAS_TEAMS[0].id;
+    let teamQuantities = {};
     let receiptFileName = "";
 
     function showToast(msg) {
@@ -1093,14 +1130,14 @@
 
       const grid = document.getElementById("catalogGrid");
       if (!filtered.length) {
-        grid.innerHTML = `<div class="empty-state">No encontramos productos con ese filtro. Toca <strong>Limpiar</strong> para ver las Gorras de la LVBP.</div>`;
+        grid.innerHTML = `<div class="empty-state">No encontramos productos con ese filtro. Toca <strong>Limpiar</strong> para ver las colecciones de la LVBP.</div>`;
         return;
       }
 
       grid.innerHTML = filtered.map(p => `
         <article class="card">
           <div>
-            <img src="${p.image}" alt="${p.name}" class="card-img" onclick="openLvbpModal()" style="cursor:pointer;" />
+            <img src="${p.image}" alt="${p.name}" class="card-img" onclick="openCollectionModal('${p.id}')" style="cursor:pointer;" />
             <div class="card-body">
               <div class="card-meta">
                 <span>${p.category}</span>
@@ -1112,23 +1149,27 @@
             </div>
           </div>
           <div class="card-footer">
-            <button class="btn btn-dark" onclick="openLvbpModal()">Ver los 8 equipos</button>
+            <button class="btn btn-dark" onclick="openCollectionModal('${p.id}')">Ver los 8 equipos</button>
           </div>
         </article>
       `).join("");
     }
 
-    function openLvbpModal(preselectQuery = "") {
+    function openCollectionModal(collectionId, preselectQuery = "") {
+      const col = COLLECTIONS[collectionId] || COLLECTIONS["gorras-lvbp"];
+      activeCollectionId = col.productId;
+      document.getElementById("lvbpModalTitle").textContent = col.title;
+
       const q = document.getElementById("searchInput").value.trim().toLowerCase();
       const searchTerm = (preselectQuery || q).trim();
       const matchingTeam = searchTerm
-        ? LVBP_TEAMS.find(t => t.name.toLowerCase().includes(searchTerm))
+        ? col.teams.find(t => t.name.toLowerCase().includes(searchTerm))
         : null;
 
-      selectedTeamId = matchingTeam ? matchingTeam.id : LVBP_TEAMS[0].id;
+      selectedTeamId = matchingTeam ? matchingTeam.id : col.teams[0].id;
       teamQuantities = {};
       cart.forEach(item => {
-        if (item.productId === "gorras-lvbp" && item.teamId) {
+        if (item.productId === col.productId && item.teamId) {
           teamQuantities[item.teamId] = (teamQuantities[item.teamId] || 0) + Number(item.qty || 1);
         }
       });
@@ -1157,17 +1198,19 @@
     }
 
     function updateLvbpModalButton() {
+      const col = COLLECTIONS[activeCollectionId] || COLLECTIONS["gorras-lvbp"];
       const btn = document.getElementById("lvbpAddBtn");
       const totalUnits = Object.values(teamQuantities).reduce((s, n) => s + Number(n || 0), 0);
       const totalUsd = totalUnits * 9.00;
       btn.textContent = totalUnits > 0
-        ? `Confirmar selección (${totalUnits} gorra${totalUnits === 1 ? "" : "s"} · $${totalUsd.toFixed(2)})`
-        : "Selecciona al menos una gorra con +";
+        ? `Confirmar selección (${totalUnits} ${col.labelPlural}${totalUnits === 1 ? "" : "s"} · $${totalUsd.toFixed(2)})`
+        : `Selecciona al menos una ${col.labelPlural} con +`;
     }
 
     function renderLvbpTeamsGrid() {
+      const col = COLLECTIONS[activeCollectionId] || COLLECTIONS["gorras-lvbp"];
       const grid = document.getElementById("lvbpTeamsGrid");
-      grid.innerHTML = LVBP_TEAMS.map(team => {
+      grid.innerHTML = col.teams.map(team => {
         const qty = Number(teamQuantities[team.id] || 0);
         return `
           <div class="team-card ${qty > 0 || team.id === selectedTeamId ? "selected" : ""}">
@@ -1196,20 +1239,22 @@
     }
 
     function addSelectedTeamsToCart() {
+      const col = COLLECTIONS[activeCollectionId] || COLLECTIONS["gorras-lvbp"];
+      const subcat = col.productId === "sudaderas-lvbp" ? "Sudaderas" : "Gorras";
       const note = document.getElementById("teamNote").value.trim();
-      cart = cart.filter(item => item.productId !== "gorras-lvbp");
+      cart = cart.filter(item => item.productId !== col.productId);
 
       let addedCount = 0;
-      LVBP_TEAMS.forEach(team => {
+      col.teams.forEach(team => {
         const qty = Number(teamQuantities[team.id] || 0);
         if (qty > 0) {
           cart.push({
-            key: `lvbp-${team.id}-${note}`,
-            productId: "gorras-lvbp",
+            key: `${col.productId}-${team.id}-${note}`,
+            productId: col.productId,
             teamId: team.id,
             name: team.name,
             category: "Textil",
-            subcategory: "Gorras",
+            subcategory: subcat,
             price: team.price,
             qty,
             note
@@ -1220,7 +1265,7 @@
 
       updateCartBadge();
       closeModal("lvbpModal");
-      showToast(addedCount > 0 ? `Carrito actualizado (${addedCount} gorra${addedCount === 1 ? "" : "s"})` : "Selección vacía");
+      showToast(addedCount > 0 ? `Carrito actualizado (${addedCount} ${col.labelPlural}${addedCount === 1 ? "" : "s"})` : "Selección vacía");
     }
 
     function updateCartBadge() {
@@ -1232,7 +1277,7 @@
       const checkout = document.getElementById("checkoutSection");
 
       if (!cart.length) {
-        list.innerHTML = `<p style="color:var(--muted); text-align:center; padding:18px;">Tu carrito está vacío. Toca "Ver los 8 equipos" para elegir tus gorras.</p>`;
+        list.innerHTML = `<p style="color:var(--muted); text-align:center; padding:18px;">Tu carrito está vacío. Toca "Ver los 8 equipos" en Gorras o Sudaderas para elegir.</p>`;
         checkout.style.display = "none";
       } else {
         list.innerHTML = cart.map((item, idx) => {
