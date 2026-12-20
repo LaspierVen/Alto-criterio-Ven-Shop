@@ -524,6 +524,7 @@
     const WHATSAPP_NUMBER = "584242132354";
     const FRANELA_LVBP_PRICE = 10.00;
     const SUETER_LVBP_PRICE = 37.00;
+    const RAW_BASE = "https://raw.githubusercontent.com/LaspierVen/Alto-criterio-Ven-Shop/main";
     const FRANELAS_LVBP_DIR = "Productos/Franelas/Franelas%20de%20la%20LVBP";
     const SUETERES_LVBP_DIR = "Productos/Su%C3%A9teres/Su%C3%A9teres%20de%20la%20LVBP";
     // Respaldo alineado con la tasa Euro BCV de referencia (nunca 55 Bs.)
@@ -531,6 +532,11 @@
     let EUR_RATE_BS = FALLBACK_EUR_RATE;
     let eurUpdatedAt = "2026-12-21";
     let eurSourceStatus = "respaldo BCV";
+
+    function imgFallbackAttr(relPath) {
+      const clean = String(relPath || "").replace(/^\.\//, "");
+      return `onerror="if(!this.dataset.triedRaw){this.dataset.triedRaw='1';this.src='${RAW_BASE}/${clean}';}"`;
+    }
 
     function applyThemeMode(isDark) {
       document.body.classList.toggle("dark-mode", isDark);
@@ -869,7 +875,7 @@
       const stamp = Date.now();
       const candidates = [
         { url: `./tasa.json?v=${stamp}`, label: "tasa.json local" },
-        { url: `https://raw.githubusercontent.com/LaspierVen/Alto-criterio-Ven-Shop/main/tasa.json?v=${stamp}`, label: "GitHub main" }
+        { url: `${RAW_BASE}/tasa.json?v=${stamp}`, label: "GitHub main" }
       ];
 
       for (const src of candidates) {
@@ -946,7 +952,7 @@
         ? filteredCollections.map(c => `
             <article class="card">
               <div>
-                <img src="${c.image}" alt="${c.name}" class="card-img" onclick="openCollectionModal('${c.id}')" style="cursor:pointer;" />
+                <img src="${c.image}" alt="${c.name}" class="card-img" ${imgFallbackAttr(c.image)} onclick="openCollectionModal('${c.id}')" style="cursor:pointer;" />
                 <div class="card-body">
                   <div class="card-meta">
                     <span>${c.category}</span>
@@ -1070,7 +1076,7 @@
         return `
           <div class="team-card ${teamTotalQty > 0 || team.id === selectedTeamId ? "selected" : ""}">
             <div class="team-card-top" onclick="pickTeam('${team.id}')">
-              <img src="${imgSrc}" alt="${team.name}${ver ? ` - ${ver.label}` : ""}" />
+              <img src="${imgSrc}" alt="${team.name}${ver ? ` - ${ver.label}` : ""}" ${imgFallbackAttr(imgSrc)} />
               <span class="team-name">${team.name}${ver ? ` · ${ver.label}` : ""}</span>
               <span class="team-price">$${team.price.toFixed(2)}</span>
               ${versionSelectorHtml}
