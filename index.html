@@ -391,7 +391,7 @@
           type="search"
           id="searchInput"
           class="input"
-          placeholder="Buscar colección o equipo (ej. Gorras LVBP, Sudaderas, Suéteres, Leones...)"
+          placeholder="Buscar colección o equipo (ej. Franelas LVBP, Gorras, Sudaderas, Suéteres...)"
           oninput="renderCatalog()"
         />
         <button class="btn btn-outline" onclick="resetFilters()">Limpiar</button>
@@ -522,7 +522,9 @@
 
   <script>
     const WHATSAPP_NUMBER = "584242132354";
+    const FRANELA_LVBP_PRICE = 10.00;
     const SUETER_LVBP_PRICE = 37.00;
+    const FRANELAS_LVBP_DIR = "Productos/Franelas/Franelas%20de%20la%20LVBP";
     const SUETERES_LVBP_DIR = "Productos/Su%C3%A9teres/Su%C3%A9teres%20de%20la%20LVBP";
     // Respaldo alineado con la tasa Euro BCV de referencia (nunca 55 Bs.)
     const FALLBACK_EUR_RATE = 1011.447229;
@@ -611,6 +613,17 @@
       "Regalos": ["Cajas de regalo", "Cuadros personalizados", "Llaveros", "Bambalinas personalizadas", "Tazas"],
       "Material POP Corporativo": ["Chemises", "Gorras", "Termos", "Franelas", "Sudaderas", "Tazas corporativas"]
     };
+
+    const LVBP_FRANELAS_TEAMS = [
+      { id: "leones", name: "Franela de Leones del Caracas", price: FRANELA_LVBP_PRICE, image: `${FRANELAS_LVBP_DIR}/SAVE_20261015_100941.jpg` },
+      { id: "magallanes", name: "Franela de Navegantes del Magallanes", price: FRANELA_LVBP_PRICE, image: `${FRANELAS_LVBP_DIR}/SAVE_20261015_100946.jpg` },
+      { id: "caribes", name: "Franela de Caribes de Anzoátegui", price: FRANELA_LVBP_PRICE, image: `${FRANELAS_LVBP_DIR}/SAVE_20261015_100936.jpg` },
+      { id: "tigres", name: "Franela de Tigres de Aragua", price: FRANELA_LVBP_PRICE, image: `${FRANELAS_LVBP_DIR}/SAVE_20261015_100956.jpg` },
+      { id: "cardenales", name: "Franela de Cardenales de Lara", price: FRANELA_LVBP_PRICE, image: `${FRANELAS_LVBP_DIR}/SAVE_20261015_100931.jpg` },
+      { id: "tiburones", name: "Franela de Tiburones de la Guaira", price: FRANELA_LVBP_PRICE, image: `${FRANELAS_LVBP_DIR}/SAVE_20261015_100951.jpg` },
+      { id: "aguilas", name: "Franela de Águilas del Zulia", price: FRANELA_LVBP_PRICE, image: `${FRANELAS_LVBP_DIR}/SAVE_20261015_100920.jpg` },
+      { id: "bravos", name: "Franela de Bravos de Margarita", price: FRANELA_LVBP_PRICE, image: `${FRANELAS_LVBP_DIR}/SAVE_20261015_100925.jpg` }
+    ];
 
     const LVBP_GORRAS_TEAMS = [
       { id: "leones", name: "Gorra de los leones del Caracas", price: 9.00, image: "Productos/Gorras%20LVBP/SAVE_20261011_215729.jpg" },
@@ -718,6 +731,13 @@
     ];
 
     const COLLECTIONS = {
+      "franelas-lvbp": {
+        productId: "franelas-lvbp",
+        subcategory: "Franelas",
+        title: `Franelas de la LVBP — Elige tu equipo ($${FRANELA_LVBP_PRICE.toFixed(2)})`,
+        labelPlural: "franela",
+        teams: LVBP_FRANELAS_TEAMS
+      },
       "gorras-lvbp": {
         productId: "gorras-lvbp",
         subcategory: "Gorras",
@@ -742,6 +762,15 @@
     };
 
     const COLLECTION_COVERS = [
+      {
+        id: "franelas-lvbp",
+        name: "Franelas de la LVBP",
+        category: "Textil",
+        subcategory: "Franelas",
+        price: FRANELA_LVBP_PRICE,
+        image: `${FRANELAS_LVBP_DIR}/SAVE_20261015_100913.jpg`,
+        description: "Colección con los 8 equipos de la LVBP."
+      },
       {
         id: "gorras-lvbp",
         name: "Gorras de la LVBP",
@@ -775,8 +804,8 @@
     let activeSubcategory = "Todas";
     let cart = [];
     let currentUser = null;
-    let activeCollectionId = "gorras-lvbp";
-    let selectedTeamId = LVBP_GORRAS_TEAMS[0].id;
+    let activeCollectionId = "franelas-lvbp";
+    let selectedTeamId = LVBP_FRANELAS_TEAMS[0].id;
     let selectedVersionByTeam = {};
     let modalQuantities = {};
     let receiptFileName = "";
@@ -948,7 +977,7 @@
     }
 
     function openCollectionModal(collectionId) {
-      const col = COLLECTIONS[collectionId] || COLLECTIONS["gorras-lvbp"];
+      const col = COLLECTIONS[collectionId] || COLLECTIONS["franelas-lvbp"];
       activeCollectionId = col.productId;
       document.getElementById("lvbpModalTitle").textContent = col.title;
 
@@ -983,7 +1012,7 @@
 
     function changeTeamQty(teamId, delta, event) {
       if (event) event.stopPropagation();
-      const col = COLLECTIONS[activeCollectionId] || COLLECTIONS["gorras-lvbp"];
+      const col = COLLECTIONS[activeCollectionId] || COLLECTIONS["franelas-lvbp"];
       const team = col.teams.find(t => t.id === teamId);
       if (!team) return;
       selectedTeamId = teamId;
@@ -996,7 +1025,7 @@
     }
 
     function updateLvbpModalButton() {
-      const col = COLLECTIONS[activeCollectionId] || COLLECTIONS["gorras-lvbp"];
+      const col = COLLECTIONS[activeCollectionId] || COLLECTIONS["franelas-lvbp"];
       const btn = document.getElementById("lvbpAddBtn");
       let totalUnits = 0, totalUsd = 0;
       col.teams.forEach(team => {
@@ -1018,7 +1047,7 @@
     }
 
     function renderLvbpTeamsGrid() {
-      const col = COLLECTIONS[activeCollectionId] || COLLECTIONS["gorras-lvbp"];
+      const col = COLLECTIONS[activeCollectionId] || COLLECTIONS["franelas-lvbp"];
       const grid = document.getElementById("lvbpTeamsGrid");
       grid.innerHTML = col.teams.map(team => {
         const ver = getTeamVersion(team);
@@ -1063,7 +1092,7 @@
     }
 
     function addSelectedTeamsToCart() {
-      const col = COLLECTIONS[activeCollectionId] || COLLECTIONS["gorras-lvbp"];
+      const col = COLLECTIONS[activeCollectionId] || COLLECTIONS["franelas-lvbp"];
       const note = document.getElementById("teamNote").value.trim();
       cart = cart.filter(item => item.productId !== col.productId);
 
