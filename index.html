@@ -1,3 +1,6 @@
+¡Listo! Dejé **solo las colecciones** en la página (sin el bloque de productos individuales debajo), y el buscador ahora filtra directamente las colecciones y también busca por nombre de equipo dentro de ellas para abrir el modal de esa colección.
+
+```html
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -210,20 +213,13 @@
     }
     .subcat-chip.active { background: var(--purple-grad); color: #fff; border-color: #8b5cf6; }
 
-    /* Secciones separadas: Colecciones y Productos Individuales */
+    /* Colecciones */
     .catalog-section { display: grid; gap: 14px; }
     .section-header { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
     .section-header h3 { font-size: 1.25rem; font-weight: 800; }
     .count-text { font-size: 0.85rem; color: var(--muted); }
 
-    /* Grid de Colecciones: tamaño original */
     .grid-collections { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
-
-    /* Grid de Productos individuales: de a 2 cuadros (izquierda y derecha) en móvil y más compacto */
-    .grid-individuals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    @media (min-width: 768px) {
-      .grid-individuals { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
-    }
 
     .card {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
@@ -237,20 +233,6 @@
     .card-price { font-size: 1.18rem; font-weight: 800; color: var(--ink); margin-top: 2px; }
     .card-footer { padding: 0 16px 16px; display: flex; gap: 8px; align-items: center; justify-content: center; }
     .card-footer .btn { flex: 1; justify-content: center; }
-    .card-footer .qty-stepper { width: 100%; }
-
-    /* Estilos compactos exclusivos para tarjetas de productos individuales */
-    .grid-individuals .card { border-radius: 14px; }
-    .grid-individuals .card-img { height: 155px; max-height: 155px; padding: 4px; }
-    .grid-individuals .card-body { padding: 10px; gap: 4px; }
-    .grid-individuals .card-meta { font-size: 0.64rem; gap: 4px; }
-    .grid-individuals .card-title { font-size: 0.86rem; line-height: 1.2; }
-    .grid-individuals .card-desc { display: none; }
-    .grid-individuals .card-price { font-size: 0.98rem; margin-top: 0; }
-    .grid-individuals .card-footer { padding: 0 10px 10px; }
-    .grid-individuals .qty-stepper { padding: 3px 5px; gap: 4px; }
-    .grid-individuals .qty-btn { width: 26px; height: 26px; font-size: 0.95rem; }
-    .grid-individuals .qty-circle-badge { min-width: 26px; height: 26px; font-size: 0.8rem; }
 
     .qty-stepper {
       display: inline-flex; align-items: center; justify-content: space-between; gap: 10px;
@@ -404,7 +386,7 @@
           type="search"
           id="searchInput"
           class="input"
-          placeholder="Buscar producto exacto (ej. Sudaderas de Leones del Caracas, Gorras de Bravos...)"
+          placeholder="Buscar colección o equipo (ej. Gorras LVBP, Sudaderas, Leones...)"
           oninput="renderCatalog()"
         />
         <button class="btn btn-outline" onclick="resetFilters()">Limpiar</button>
@@ -412,21 +394,13 @@
       <div class="subcat-bar" id="subCategoryBar"></div>
     </section>
 
-    <!-- 1. Apartado de Colecciones (tamaño normal) -->
+    <!-- Solo Colecciones -->
     <section class="catalog-section" id="collectionsSection">
       <div class="section-header">
         <h3>Colecciones</h3>
         <span class="count-text" id="collectionsCount"></span>
       </div>
       <div class="grid-collections" id="collectionsGrid"></div>
-    </section>
-
-    <!-- 2. Apartado de Productos Individuales (sin título, 2 por fila en móvil) -->
-    <section class="catalog-section" id="individualSection">
-      <div class="section-header">
-        <span class="count-text" id="individualCount"></span>
-      </div>
-      <div class="grid-individuals" id="individualGrid"></div>
     </section>
   </main>
 
@@ -677,31 +651,6 @@
       }
     ];
 
-    const INDIVIDUAL_PRODUCTS = [
-      ...LVBP_GORRAS_TEAMS.map(t => ({
-        uid: `single-gorras-lvbp-${t.id}`,
-        collectionId: "gorras-lvbp",
-        teamId: t.id,
-        name: t.name,
-        category: "Textil",
-        subcategory: "Gorras",
-        price: t.price,
-        image: t.image,
-        description: "Gorra individual de la colección LVBP."
-      })),
-      ...LVBP_SUDADERAS_TEAMS.map(t => ({
-        uid: `single-sudaderas-lvbp-${t.id}`,
-        collectionId: "sudaderas-lvbp",
-        teamId: t.id,
-        name: t.name,
-        category: "Textil",
-        subcategory: "Sudaderas",
-        price: t.price,
-        image: t.image,
-        description: "Sudadera individual de la colección LVBP."
-      }))
-    ];
-
     let activeCategory = "Todos";
     let activeSubcategory = "Todas";
     let cart = [];
@@ -737,11 +686,6 @@
     function getCartTotalUnits() { return cart.reduce((sum, item) => sum + Number(item.qty || 1), 0); }
     function getCartTotalUsd() { return cart.reduce((sum, item) => sum + (Number(item.price || 0) * Number(item.qty || 1)), 0); }
     function getCartTotalBs() { return getCartTotalUsd() * Number(EUR_RATE_BS || 0); }
-
-    function getSingleQtyInCart(uid) {
-      const found = cart.find(c => c.key === uid);
-      return found ? Number(found.qty || 0) : 0;
-    }
 
     function updateRateLabel() {
       const el = document.getElementById("eurRateLabel");
@@ -811,12 +755,18 @@
       const rawQuery = document.getElementById("searchInput").value.trim();
       const q = rawQuery.toLowerCase();
       const qNorm = normalizeSearchText(rawQuery);
-      const terms = qNorm.split(" ").filter(Boolean);
 
       const filteredCollections = COLLECTION_COVERS.filter(c => {
         const matchCat = activeCategory === "Todos" || c.category === activeCategory;
         const matchSub = activeSubcategory === "Todas" || c.subcategory === activeSubcategory;
-        return matchCat && matchSub;
+        if (!matchCat || !matchSub) return false;
+        if (!q) return true;
+
+        const colObj = COLLECTIONS[c.id];
+        const teamMatch = colObj && colObj.teams.some(t =>
+          t.name.toLowerCase().includes(q) || normalizeSearchText(t.name).includes(qNorm)
+        );
+        return c.name.toLowerCase().includes(q) || normalizeSearchText(c.name).includes(qNorm) || teamMatch;
       });
 
       document.getElementById("collectionsCount").textContent = `${filteredCollections.length} colección(es)`;
@@ -841,88 +791,7 @@
               </div>
             </article>
           `).join("")
-        : `<div class="empty-state">No hay colecciones en este filtro.</div>`;
-
-      const filteredSingles = INDIVIDUAL_PRODUCTS.filter(item => {
-        const matchCat = activeCategory === "Todos" || item.category === activeCategory;
-        const matchSub = activeSubcategory === "Todas" || item.subcategory === activeSubcategory;
-        if (!matchCat || !matchSub) return false;
-        if (!q) return true;
-        const itemNorm = normalizeSearchText(item.name);
-        const exactOrPhrase = item.name.toLowerCase().includes(q) || itemNorm.includes(qNorm);
-        const allTerms = terms.length > 0 && terms.every(t => itemNorm.includes(t));
-        return exactOrPhrase || allTerms;
-      });
-
-      document.getElementById("individualCount").textContent = `${filteredSingles.length} producto(s)`;
-
-      const individualGrid = document.getElementById("individualGrid");
-      if (!filteredSingles.length) {
-        individualGrid.innerHTML = `<div class="empty-state">No encontramos productos con ese nombre. Toca <strong>Limpiar</strong> para ver todos.</div>`;
-        return;
-      }
-
-      individualGrid.innerHTML = filteredSingles.map(item => {
-        const qty = getSingleQtyInCart(item.uid);
-        return `
-          <article class="card">
-            <div>
-              <img src="${item.image}" alt="${item.name}" class="card-img" />
-              <div class="card-body">
-                <div class="card-meta">
-                  <span>${item.category}</span>
-                  <span>${item.subcategory}</span>
-                </div>
-                <h4 class="card-title">${item.name}</h4>
-                <p class="card-desc">${item.description}</p>
-                <div class="card-price">$${item.price.toFixed(2)}</div>
-              </div>
-            </div>
-            <div class="card-footer">
-              <div class="qty-stepper" aria-label="Cantidad de ${item.name}">
-                <button type="button" class="qty-btn" onclick="changeSingleQty('${item.uid}', -1)" aria-label="Quitar uno">&minus;</button>
-                <span class="qty-circle-badge ${qty > 0 ? "has-qty" : ""}">${qty}</span>
-                <button type="button" class="qty-btn" onclick="changeSingleQty('${item.uid}', 1)" aria-label="Agregar uno">+</button>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join("");
-    }
-
-    function changeSingleQty(uid, delta) {
-      const item = INDIVIDUAL_PRODUCTS.find(p => p.uid === uid);
-      if (!item) return;
-
-      const idx = cart.findIndex(c => c.key === item.uid);
-      if (idx === -1) {
-        if (delta > 0) {
-          cart.push({
-            key: item.uid,
-            productId: item.collectionId,
-            teamId: item.teamId,
-            name: item.name,
-            category: item.category,
-            subcategory: item.subcategory,
-            price: item.price,
-            qty: 1,
-            note: ""
-          });
-          showToast(`Agregado: ${item.name}`);
-        }
-      } else {
-        const nextQty = Number(cart[idx].qty || 1) + delta;
-        if (nextQty <= 0) {
-          cart.splice(idx, 1);
-          showToast(`Quitado: ${item.name}`);
-        } else {
-          cart[idx].qty = nextQty;
-          showToast(`${item.name}: ${nextQty}`);
-        }
-      }
-
-      updateCartBadge();
-      renderCatalog();
+        : `<div class="empty-state">No encontramos colecciones con ese filtro. Toca <strong>Limpiar</strong> para ver todas.</div>`;
     }
 
     function openCollectionModal(collectionId) {
@@ -1024,7 +893,6 @@
       });
 
       updateCartBadge();
-      renderCatalog();
       closeModal("lvbpModal");
       showToast(addedCount > 0 ? `Carrito actualizado (${addedCount} ${col.labelPlural}${addedCount === 1 ? "" : "s"})` : "Selección vacía");
     }
@@ -1036,7 +904,7 @@
       const checkout = document.getElementById("checkoutSection");
 
       if (!cart.length) {
-        list.innerHTML = `<p style="color:var(--muted); text-align:center; padding:18px;">Tu carrito está vacío. Usa los botones +/- en cualquier producto o abre una colección.</p>`;
+        list.innerHTML = `<p style="color:var(--muted); text-align:center; padding:18px;">Tu carrito está vacío. Abre una colección y elige tus equipos.</p>`;
         checkout.style.display = "none";
       } else {
         list.innerHTML = cart.map((item, idx) => {
@@ -1073,14 +941,12 @@
       if (nextQty <= 0) cart.splice(index, 1);
       else cart[index].qty = nextQty;
       updateCartBadge();
-      renderCatalog();
       openCartModal();
     }
 
     function removeCartItem(index) {
       cart.splice(index, 1);
       updateCartBadge();
-      renderCatalog();
       openCartModal();
     }
 
@@ -1139,7 +1005,7 @@
       else { userBtn.textContent = "Registrarse"; logoutBtn.style.display = "none"; }
     }
 
-    function logoutSession() { currentUser = null; cart = []; teamQuantities = {}; updateUserHeader(); updateCartBadge(); renderCatalog(); showToast("Sesión cerrada y datos limpiados"); }
+    function logoutSession() { currentUser = null; cart = []; teamQuantities = {}; updateUserHeader(); updateCartBadge(); showToast("Sesión cerrada y datos limpiados"); }
 
     function sendOrderToWhatsApp() {
       if (!cart.length) return;
@@ -1173,3 +1039,5 @@
   </script>
 </body>
 </html>
+
+```
