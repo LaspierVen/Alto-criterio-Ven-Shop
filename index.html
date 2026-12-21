@@ -67,7 +67,6 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: var(--bg); color: var(--ink); line-height: 1.5; padding-bottom: 64px; transition: background 0.25s ease, color 0.25s ease; }
 
-    /* Header */
     header {
       position: sticky; top: 0; z-index: 40;
       background: var(--header-bg); backdrop-filter: blur(10px);
@@ -151,7 +150,6 @@
 
     .container { max-width: 1200px; margin: 18px auto 0; padding: 0 18px; display: grid; gap: 24px; }
 
-    /* Carrusel */
     .banner-carousel {
       position: relative; width: 100%; height: 280px; border-radius: 20px; overflow: hidden;
       box-shadow: var(--shadow); background: #0f172a; user-select: none;
@@ -191,7 +189,6 @@
       .banner-arrow { width: 28px; height: 28px; font-size: 0.85rem; }
     }
 
-    /* Search & Subcategories */
     .filter-panel {
       background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
       padding: 16px; box-shadow: var(--shadow); display: grid; gap: 12px;
@@ -210,7 +207,6 @@
     }
     .subcat-chip.active { background: var(--purple-grad); color: #fff; border-color: #8b5cf6; }
 
-    /* Colecciones */
     .catalog-section { display: grid; gap: 14px; }
     .section-header { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
     .section-header h3 { font-size: 1.25rem; font-weight: 800; }
@@ -247,7 +243,6 @@
     }
     .qty-circle-badge.has-qty { background: var(--purple-grad); color: #fff; box-shadow: 0 3px 10px rgba(124, 58, 237, 0.34); }
 
-    /* Modals */
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.68);
       display: none; align-items: center; justify-content: center; padding: 12px; z-index: 60;
@@ -274,7 +269,6 @@
     .team-name { font-size: 0.88rem; font-weight: 800; line-height: 1.25; color: var(--ink); }
     .team-price { font-size: 0.92rem; font-weight: 800; color: var(--team-price-color); }
 
-    /* Slider inferior de 2 fotos por diseño */
     .photo-switcher {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       background: var(--surface-alt); border: 1px solid var(--border); border-radius: 999px;
@@ -410,7 +404,7 @@
           type="search"
           id="searchInput"
           class="input"
-          placeholder="Buscar colección o diseño (ej. Franelas LVBP, StarWars, Navidad, Sudaderas...)"
+          placeholder="Buscar colección o diseño (ej. Franelas LVBP, StarWars, Navidad, Bambalinas...)"
           oninput="renderCatalog()"
         />
         <button class="btn btn-outline" onclick="resetFilters()">Limpiar</button>
@@ -427,7 +421,6 @@
     </section>
   </main>
 
-  <!-- Modal Colección LVBP / Temática -->
   <div class="modal-backdrop" id="lvbpModal">
     <div class="modal">
       <div class="modal-head">
@@ -443,7 +436,7 @@
 
       <div class="variant-group">
         <label for="teamNote">Detalle o nota adicional (opcional)</label>
-        <input type="text" id="teamNote" class="input" placeholder="Ej. Tallas familiares o preferencia de entrega..." />
+        <input type="text" id="teamNote" class="input" placeholder="Ej. Nombres para bambalinas, tallas o entrega..." />
       </div>
 
       <button type="button" class="btn btn-dark" id="lvbpAddBtn" onclick="addSelectedTeamsToCart()">
@@ -452,7 +445,6 @@
     </div>
   </div>
 
-  <!-- Modal Carrito y Pago Móvil -->
   <div class="modal-backdrop" id="cartModal">
     <div class="modal">
       <div class="modal-head">
@@ -506,7 +498,6 @@
     </div>
   </div>
 
-  <!-- Modal Registro -->
   <div class="modal-backdrop" id="registerModal">
     <div class="modal">
       <div class="modal-head">
@@ -543,22 +534,33 @@
     const FRANELA_LVBP_PRICE = 12.00;
     const FRANELA_STARWARS_PRICE = 18.00;
     const FRANELA_NAVIDAD_PRICE = 9.00;
+    const BAMBALINAS_PRICE = 10.00;
     const SUDADERA_LVBP_PRICE = 12.00;
     const SUETER_LVBP_PRICE = 37.00;
     const RAW_BASE = "https://raw.githubusercontent.com/LaspierVen/Alto-criterio-Ven-Shop/main";
-    const FRANELAS_LVBP_DIR = "Productos/Franelas/Franelas%20de%20la%20LVBP";
-    const FRANELAS_STARWARS_DIR = "Productos/Franelas/Franelas%20de%20Starwars";
-    const FRANELAS_NAVIDAD_DIR = "Productos/Franelas/Franelas%20de%20Navidad";
-    const SUDADERAS_LVBP_DIR = "Productos/Sudaderas/Sudaderas%20LVBP";
-    const CHAMPIONS_VENEZUELA_DIR = "Productos/Sudaderas/Sudaderas%20Champions%20Venezuela%20LVBP";
-    const SUETERES_LVBP_DIR = "Productos/Su%C3%A9teres/Su%C3%A9teres%20de%20la%20LVBP";
+
+    const FRANELAS_LVBP_DIR = "Productos/Franelas/Franelas de la LVBP";
+    const FRANELAS_STARWARS_DIR = "Productos/Franelas/Franelas de Starwars";
+    const FRANELAS_NAVIDAD_DIR = "Productos/Franelas/Franelas de Navidad";
+    const BAMBALINAS_DIR = "Productos/Bambalinas personalizadas";
+    const SUDADERAS_LVBP_DIR = "Productos/Sudaderas/Sudaderas LVBP";
+    const CHAMPIONS_VENEZUELA_DIR = "Productos/Sudaderas/Sudaderas Champions Venezuela LVBP";
+    const SUETERES_LVBP_DIR = "Productos/Suéteres/Suéteres de la LVBP";
+
     const FALLBACK_EUR_RATE = 1011.447229;
     let EUR_RATE_BS = FALLBACK_EUR_RATE;
     let eurUpdatedAt = "2026-12-21";
     let eurSourceStatus = "respaldo BCV";
 
     function encodePath(relPath) {
-      return String(relPath || "").split("/").map(seg => encodeURIComponent(decodeURIComponent(seg))).join("/");
+      return String(relPath || "")
+        .split("/")
+        .map(seg => {
+          let decoded = seg;
+          try { decoded = decodeURIComponent(seg); } catch (_) {}
+          return encodeURIComponent(decoded);
+        })
+        .join("/");
     }
 
     function imgFallbackAttr(relPath) {
@@ -701,15 +703,21 @@
       }
     ];
 
+    const BAMBALINAS_ITEMS = [
+      { id: "modelo-1", name: "Modelo 1 — Bambalinas Personalizadas", price: BAMBALINAS_PRICE, image: `${BAMBALINAS_DIR}/IMG_20261221_185819.jpg` },
+      { id: "modelo-2", name: "Modelo 2 — Bambalinas Personalizadas", price: BAMBALINAS_PRICE, image: `${BAMBALINAS_DIR}/IMG_20261221_185907.jpg` },
+      { id: "modelo-3", name: "Modelo 3 — Bambalinas Personalizadas", price: BAMBALINAS_PRICE, image: `${BAMBALINAS_DIR}/IMG_20261221_190016.jpg` }
+    ];
+
     const LVBP_GORRAS_TEAMS = [
-      { id: "leones", name: "Gorra de los leones del Caracas", price: 9.00, image: "Productos/Gorras%20LVBP/SAVE_20261011_215729.jpg" },
-      { id: "magallanes", name: "Gorra de los Navegantes del Magallanes", price: 9.00, image: "Productos/Gorras%20LVBP/SAVE_20261011_215735.jpg" },
-      { id: "caribes", name: "Gorra de los Caribes de Anzoátegui", price: 9.00, image: "Productos/Gorras%20LVBP/SAVE_20261011_215722.jpg" },
-      { id: "tigres", name: "Gorra de los Tigres de Aragua", price: 9.00, image: "Productos/Gorras%20LVBP/SAVE_20261011_215747.jpg" },
-      { id: "cardenales", name: "Gorra de los Cardenales de Lara", price: 9.00, image: "Productos/Gorras%20LVBP/SAVE_20261011_215706.jpg" },
-      { id: "tiburones", name: "Gorra de los Tiburones de la Guaira", price: 9.00, image: "Productos/Gorras%20LVBP/SAVE_20261015_174706.jpg" },
-      { id: "aguilas", name: "Gorra de los Aguilas de Zulia", price: 9.00, image: "Productos/Gorras%20LVBP/SAVE_20261011_215658.jpg" },
-      { id: "bravos", name: "Gorra de los Bravos de Margarita", price: 9.00, image: "Productos/Gorras%20LVBP/SAVE_20261015_174744.jpg" }
+      { id: "leones", name: "Gorra de los leones del Caracas", price: 9.00, image: "Productos/Gorras LVBP/SAVE_20261011_215729.jpg" },
+      { id: "magallanes", name: "Gorra de los Navegantes del Magallanes", price: 9.00, image: "Productos/Gorras LVBP/SAVE_20261011_215735.jpg" },
+      { id: "caribes", name: "Gorra de los Caribes de Anzoátegui", price: 9.00, image: "Productos/Gorras LVBP/SAVE_20261011_215722.jpg" },
+      { id: "tigres", name: "Gorra de los Tigres de Aragua", price: 9.00, image: "Productos/Gorras LVBP/SAVE_20261011_215747.jpg" },
+      { id: "cardenales", name: "Gorra de los Cardenales de Lara", price: 9.00, image: "Productos/Gorras LVBP/SAVE_20261011_215706.jpg" },
+      { id: "tiburones", name: "Gorra de los Tiburones de la Guaira", price: 9.00, image: "Productos/Gorras LVBP/SAVE_20261015_174706.jpg" },
+      { id: "aguilas", name: "Gorra de los Aguilas de Zulia", price: 9.00, image: "Productos/Gorras LVBP/SAVE_20261011_215658.jpg" },
+      { id: "bravos", name: "Gorra de los Bravos de Margarita", price: 9.00, image: "Productos/Gorras LVBP/SAVE_20261015_174744.jpg" }
     ];
 
     const LVBP_SUDADERAS_TEAMS = [
@@ -730,9 +738,7 @@
 
     const LVBP_SUETERES_TEAMS = [
       {
-        id: "leones",
-        name: "Suéter de Leones del Caracas",
-        price: SUETER_LVBP_PRICE,
+        id: "leones", name: "Suéter de Leones del Caracas", price: SUETER_LVBP_PRICE,
         versions: [
           { id: "v1", label: "Diseño 1", image: `${SUETERES_LVBP_DIR}/SAVE_20261219_202103.jpg` },
           { id: "v2", label: "Diseño 2", image: `${SUETERES_LVBP_DIR}/SAVE_20261219_202057.jpg` },
@@ -740,9 +746,7 @@
         ]
       },
       {
-        id: "magallanes",
-        name: "Suéter de Navegantes del Magallanes",
-        price: SUETER_LVBP_PRICE,
+        id: "magallanes", name: "Suéter de Navegantes del Magallanes", price: SUETER_LVBP_PRICE,
         versions: [
           { id: "v1", label: "Diseño 1", image: `${SUETERES_LVBP_DIR}/SAVE_20261219_202114.jpg` },
           { id: "v2", label: "Diseño 2", image: `${SUETERES_LVBP_DIR}/SAVE_20261219_202126.jpg` },
@@ -750,9 +754,7 @@
         ]
       },
       {
-        id: "caribes",
-        name: "Suéter de Caribes de Anzoátegui",
-        price: SUETER_LVBP_PRICE,
+        id: "caribes", name: "Suéter de Caribes de Anzoátegui", price: SUETER_LVBP_PRICE,
         versions: [
           { id: "v1", label: "Diseño 1", image: `${SUETERES_LVBP_DIR}/SAVE_20261219_202038.jpg` },
           { id: "v2", label: "Diseño 2", image: `${SUETERES_LVBP_DIR}/SAVE_20261219_202046.jpg` },
@@ -760,9 +762,7 @@
         ]
       },
       {
-        id: "tigres",
-        name: "Suéter de Tigres de Aragua",
-        price: SUETER_LVBP_PRICE,
+        id: "tigres", name: "Suéter de Tigres de Aragua", price: SUETER_LVBP_PRICE,
         versions: [
           { id: "v1", label: "Diseño 1", image: `${SUETERES_LVBP_DIR}/SAVE_20261219_202152.jpg` },
           { id: "v2", label: "Diseño 2", image: `${SUETERES_LVBP_DIR}/SAVE_20261219_202200.jpg` },
@@ -770,9 +770,7 @@
         ]
       },
       {
-        id: "cardenales",
-        name: "Suéter de Cardenales de Lara",
-        price: SUETER_LVBP_PRICE,
+        id: "cardenales", name: "Suéter de Cardenales de Lara", price: SUETER_LVBP_PRICE,
         versions: [
           { id: "v1", label: "Diseño 1", image: `${SUETERES_LVBP_DIR}/SAVE_20261219_202017.jpg` },
           { id: "v2", label: "Diseño 2", image: `${SUETERES_LVBP_DIR}/SAVE_20261219_202025.jpg` },
@@ -780,9 +778,7 @@
         ]
       },
       {
-        id: "tiburones",
-        name: "Suéter de Tiburones de la Guaira",
-        price: SUETER_LVBP_PRICE,
+        id: "tiburones", name: "Suéter de Tiburones de la Guaira", price: SUETER_LVBP_PRICE,
         versions: [
           { id: "v1", label: "Diseño 1", image: `${SUETERES_LVBP_DIR}/SAVE_20261219_202134.jpg` },
           { id: "v2", label: "Diseño 2", image: `${SUETERES_LVBP_DIR}/SAVE_20261219_202139.jpg` },
@@ -790,9 +786,7 @@
         ]
       },
       {
-        id: "aguilas",
-        name: "Suéter de Águilas del Zulia",
-        price: SUETER_LVBP_PRICE,
+        id: "aguilas", name: "Suéter de Águilas del Zulia", price: SUETER_LVBP_PRICE,
         versions: [
           { id: "v1", label: "Diseño 1", image: `${SUETERES_LVBP_DIR}/SAVE_20261219_201934.jpg` },
           { id: "v2", label: "Diseño 2", image: `${SUETERES_LVBP_DIR}/SAVE_20261219_201941.jpg` },
@@ -800,9 +794,7 @@
         ]
       },
       {
-        id: "bravos",
-        name: "Suéter de Bravos de Margarita",
-        price: SUETER_LVBP_PRICE,
+        id: "bravos", name: "Suéter de Bravos de Margarita", price: SUETER_LVBP_PRICE,
         versions: [
           { id: "v1", label: "Diseño 1", image: `${SUETERES_LVBP_DIR}/SAVE_20261219_201957.jpg` },
           { id: "v2", label: "Diseño 2", image: `${SUETERES_LVBP_DIR}/SAVE_20261219_202004.jpg` },
@@ -812,128 +804,25 @@
     ];
 
     const COLLECTIONS = {
-      "franelas-lvbp": {
-        productId: "franelas-lvbp",
-        subcategory: "Franelas",
-        title: `Franelas de la LVBP — Elige tu equipo ($${FRANELA_LVBP_PRICE.toFixed(2)})`,
-        labelPlural: "franela",
-        buttonLabel: "Ver los 8 equipos",
-        teams: LVBP_FRANELAS_TEAMS
-      },
-      "franelas-starwars": {
-        productId: "franelas-starwars",
-        subcategory: "Franelas",
-        title: `Franelas de StarWars — 9 diseños ($${FRANELA_STARWARS_PRICE.toFixed(2)})`,
-        labelPlural: "franela",
-        buttonLabel: "Ver los 9 diseños",
-        teams: STARWARS_FRANELAS_ITEMS
-      },
-      "franelas-navidad": {
-        productId: "franelas-navidad",
-        subcategory: "Franelas",
-        title: `Franelas de Navidad — 3 diseños ($${FRANELA_NAVIDAD_PRICE.toFixed(2)})`,
-        labelPlural: "franela",
-        buttonLabel: "Ver los 3 diseños",
-        teams: NAVIDAD_FRANELAS_ITEMS
-      },
-      "gorras-lvbp": {
-        productId: "gorras-lvbp",
-        subcategory: "Gorras",
-        title: "Gorras de la LVBP — Elige tu equipo ($9.00)",
-        labelPlural: "gorra",
-        buttonLabel: "Ver los 8 equipos",
-        teams: LVBP_GORRAS_TEAMS
-      },
-      "sudaderas-lvbp": {
-        productId: "sudaderas-lvbp",
-        subcategory: "Sudaderas",
-        title: `Sudaderas de la LVBP — Elige tu equipo ($${SUDADERA_LVBP_PRICE.toFixed(2)})`,
-        labelPlural: "sudadera",
-        buttonLabel: "Ver los 8 equipos",
-        teams: LVBP_SUDADERAS_TEAMS
-      },
-      "sudaderas-champions-venezuela-lvbp": {
-        productId: "sudaderas-champions-venezuela-lvbp",
-        subcategory: "Sudaderas",
-        title: `Sudaderas Champions Venezuela LVBP — Elige tu color ($${SUDADERA_LVBP_PRICE.toFixed(2)})`,
-        labelPlural: "sudadera",
-        buttonLabel: "Ver los 2 modelos",
-        teams: CHAMPIONS_VENEZUELA_ITEMS
-      },
-      "sueteres-lvbp": {
-        productId: "sueteres-lvbp",
-        subcategory: "Suéteres",
-        title: `Suéteres de la LVBP — 3 diseños por equipo ($${SUETER_LVBP_PRICE.toFixed(2)})`,
-        labelPlural: "suéter",
-        buttonLabel: "Ver los 8 equipos",
-        teams: LVBP_SUETERES_TEAMS
-      }
+      "franelas-lvbp": { productId: "franelas-lvbp", category: "Textil", subcategory: "Franelas", title: `Franelas de la LVBP — Elige tu equipo ($${FRANELA_LVBP_PRICE.toFixed(2)})`, labelPlural: "franela", buttonLabel: "Ver los 8 equipos", teams: LVBP_FRANELAS_TEAMS },
+      "franelas-starwars": { productId: "franelas-starwars", category: "Textil", subcategory: "Franelas", title: `Franelas de StarWars — 9 diseños ($${FRANELA_STARWARS_PRICE.toFixed(2)})`, labelPlural: "franela", buttonLabel: "Ver los 9 diseños", teams: STARWARS_FRANELAS_ITEMS },
+      "franelas-navidad": { productId: "franelas-navidad", category: "Textil", subcategory: "Franelas", title: `Franelas de Navidad — 3 diseños ($${FRANELA_NAVIDAD_PRICE.toFixed(2)})`, labelPlural: "franela", buttonLabel: "Ver los 3 diseños", teams: NAVIDAD_FRANELAS_ITEMS },
+      "bambalinas-personalizadas": { productId: "bambalinas-personalizadas", category: "Regalos", subcategory: "Bambalinas personalizadas", title: `Bambalinas personalizadas — 3 modelos ($${BAMBALINAS_PRICE.toFixed(2)})`, labelPlural: "bambalina", buttonLabel: "Ver los 3 modelos", teams: BAMBALINAS_ITEMS },
+      "gorras-lvbp": { productId: "gorras-lvbp", category: "Textil", subcategory: "Gorras", title: "Gorras de la LVBP — Elige tu equipo ($9.00)", labelPlural: "gorra", buttonLabel: "Ver los 8 equipos", teams: LVBP_GORRAS_TEAMS },
+      "sudaderas-lvbp": { productId: "sudaderas-lvbp", category: "Textil", subcategory: "Sudaderas", title: `Sudaderas de la LVBP — Elige tu equipo ($${SUDADERA_LVBP_PRICE.toFixed(2)})`, labelPlural: "sudadera", buttonLabel: "Ver los 8 equipos", teams: LVBP_SUDADERAS_TEAMS },
+      "sudaderas-champions-venezuela-lvbp": { productId: "sudaderas-champions-venezuela-lvbp", category: "Textil", subcategory: "Sudaderas", title: `Sudaderas Champions Venezuela LVBP — Elige tu color ($${SUDADERA_LVBP_PRICE.toFixed(2)})`, labelPlural: "sudadera", buttonLabel: "Ver los 2 modelos", teams: CHAMPIONS_VENEZUELA_ITEMS },
+      "sueteres-lvbp": { productId: "sueteres-lvbp", category: "Textil", subcategory: "Suéteres", title: `Suéteres de la LVBP — 3 diseños por equipo ($${SUETER_LVBP_PRICE.toFixed(2)})`, labelPlural: "suéter", buttonLabel: "Ver los 8 equipos", teams: LVBP_SUETERES_TEAMS }
     };
 
     const COLLECTION_COVERS = [
-      {
-        id: "franelas-lvbp",
-        name: "Franelas de la LVBP",
-        category: "Textil",
-        subcategory: "Franelas",
-        price: FRANELA_LVBP_PRICE,
-        image: `${FRANELAS_LVBP_DIR}/SAVE_20261015_100913.jpg`,
-        description: "Colección con los 8 equipos de la LVBP."
-      },
-      {
-        id: "franelas-starwars",
-        name: "Franelas de StarWars",
-        category: "Textil",
-        subcategory: "Franelas",
-        price: FRANELA_STARWARS_PRICE,
-        image: `${FRANELAS_STARWARS_DIR}/SAVE_20261220_013646.jpg`,
-        description: "Colección temática con 9 diseños (Diseño 1 al Diseño 9)."
-      },
-      {
-        id: "franelas-navidad",
-        name: "Franelas de Navidad",
-        category: "Textil",
-        subcategory: "Franelas",
-        price: FRANELA_NAVIDAD_PRICE,
-        image: `${FRANELAS_NAVIDAD_DIR}/franelas navidad1_portada (1).png`,
-        description: "3 diseños familiares con vista puesta y detalle del estampado."
-      },
-      {
-        id: "gorras-lvbp",
-        name: "Gorras de la LVBP",
-        category: "Textil",
-        subcategory: "Gorras",
-        price: 9.00,
-        image: "Productos/Gorras%20LVBP/SAVE_20261011_215646.jpg",
-        description: "Colección con los 8 equipos de la LVBP."
-      },
-      {
-        id: "sudaderas-lvbp",
-        name: "Sudaderas de la LVBP",
-        category: "Textil",
-        subcategory: "Sudaderas",
-        price: SUDADERA_LVBP_PRICE,
-        image: `${SUDADERAS_LVBP_DIR}/SAVE_20261219_202256.jpg`,
-        description: "Colección con las 8 sudaderas deportivas de la LVBP."
-      },
-      {
-        id: "sudaderas-champions-venezuela-lvbp",
-        name: "Sudaderas Champions Venezuela LVBP",
-        category: "Textil",
-        subcategory: "Sudaderas",
-        price: SUDADERA_LVBP_PRICE,
-        image: `${CHAMPIONS_VENEZUELA_DIR}/SAVE_20261219_202409.jpg`,
-        description: "Edición especial Champions Venezuela LVBP disponible en gris y negro."
-      },
-      {
-        id: "sueteres-lvbp",
-        name: "Suéteres de la LVBP",
-        category: "Textil",
-        subcategory: "Suéteres",
-        price: SUETER_LVBP_PRICE,
-        image: `${SUETERES_LVBP_DIR}/1797739258244.jpg`,
-        description: "Colección con los 8 equipos y 3 diseños exclusivos por equipo."
-      }
+      { id: "franelas-lvbp", name: "Franelas de la LVBP", category: "Textil", subcategory: "Franelas", price: FRANELA_LVBP_PRICE, image: `${FRANELAS_LVBP_DIR}/SAVE_20261015_100913.jpg`, description: "Colección con los 8 equipos de la LVBP." },
+      { id: "franelas-starwars", name: "Franelas de StarWars", category: "Textil", subcategory: "Franelas", price: FRANELA_STARWARS_PRICE, image: `${FRANELAS_STARWARS_DIR}/SAVE_20261220_013646.jpg`, description: "Colección temática con 9 diseños (Diseño 1 al Diseño 9)." },
+      { id: "franelas-navidad", name: "Franelas de Navidad", category: "Textil", subcategory: "Franelas", price: FRANELA_NAVIDAD_PRICE, image: `${FRANELAS_NAVIDAD_DIR}/franelas navidad1_portada (1).png`, description: "3 diseños familiares con vista puesta y detalle del estampado." },
+      { id: "bambalinas-personalizadas", name: "Bambalinas personalizadas", category: "Regalos", subcategory: "Bambalinas personalizadas", price: BAMBALINAS_PRICE, image: `${BAMBALINAS_DIR}/IMG_20261221_185730.jpg`, description: "3 estilos únicos para inmortalizar tu Navidad (Modelo 1, Modelo 2 y Modelo 3)." },
+      { id: "gorras-lvbp", name: "Gorras de la LVBP", category: "Textil", subcategory: "Gorras", price: 9.00, image: "Productos/Gorras LVBP/SAVE_20261011_215646.jpg", description: "Colección con los 8 equipos de la LVBP." },
+      { id: "sudaderas-lvbp", name: "Sudaderas de la LVBP", category: "Textil", subcategory: "Sudaderas", price: SUDADERA_LVBP_PRICE, image: `${SUDADERAS_LVBP_DIR}/SAVE_20261219_202256.jpg`, description: "Colección con las 8 sudaderas deportivas de la LVBP." },
+      { id: "sudaderas-champions-venezuela-lvbp", name: "Sudaderas Champions Venezuela LVBP", category: "Textil", subcategory: "Sudaderas", price: SUDADERA_LVBP_PRICE, image: `${CHAMPIONS_VENEZUELA_DIR}/SAVE_20261219_202409.jpg`, description: "Edición especial Champions Venezuela LVBP disponible en gris y negro." },
+      { id: "sueteres-lvbp", name: "Suéteres de la LVBP", category: "Textil", subcategory: "Suéteres", price: SUETER_LVBP_PRICE, image: `${SUETERES_LVBP_DIR}/1797739258244.jpg`, description: "Colección con los 8 equipos y 3 diseños exclusivos por equipo." }
     ];
 
     let activeCategory = "Todos";
@@ -948,13 +837,7 @@
     let receiptFileName = "";
 
     function normalizeSearchText(str) {
-      return String(str || "")
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/\b(de|del|los|las|el|la)\b/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
+      return String(str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\b(de|del|los|las|el|la)\b/g, " ").replace(/\s+/g, " ").trim();
     }
 
     function showToast(msg) {
@@ -1008,7 +891,6 @@
         { url: `./tasa.json?v=${stamp}`, label: "tasa.json local" },
         { url: `${RAW_BASE}/tasa.json?v=${stamp}`, label: "GitHub main" }
       ];
-
       for (const src of candidates) {
         try {
           const res = await fetch(src.url, { cache: "no-store" });
@@ -1027,7 +909,6 @@
           }
         } catch (_) {}
       }
-
       EUR_RATE_BS = FALLBACK_EUR_RATE;
       eurSourceStatus = "respaldo BCV";
       if (document.getElementById("cartModal").classList.contains("open") && cart.length) refreshCartTotalsUi();
@@ -1047,7 +928,6 @@
         subBar.innerHTML = `<span class="subcat-label">Subcategorías:</span><span style="font-size:0.82rem; color:var(--muted);">Selecciona Textil, Regalos o Material POP Corporativo arriba para ver subcategorías.</span>`;
         return;
       }
-
       subBar.innerHTML = `
         <span class="subcat-label">Subcategorías de ${activeCategory}:</span>
         <button class="subcat-chip ${activeSubcategory === "Todas" ? "active" : ""}" onclick="selectSubcategory('Todas')">Todas</button>
@@ -1069,11 +949,8 @@
         const matchSub = activeSubcategory === "Todas" || c.subcategory === activeSubcategory;
         if (!matchCat || !matchSub) return false;
         if (!q) return true;
-
         const colObj = COLLECTIONS[c.id];
-        const teamMatch = colObj && colObj.teams.some(t =>
-          t.name.toLowerCase().includes(q) || normalizeSearchText(t.name).includes(qNorm)
-        );
+        const teamMatch = colObj && colObj.teams.some(t => t.name.toLowerCase().includes(q) || normalizeSearchText(t.name).includes(qNorm));
         return c.name.toLowerCase().includes(q) || normalizeSearchText(c.name).includes(qNorm) || teamMatch;
       });
 
@@ -1088,10 +965,7 @@
                 <div>
                   <img src="${encodePath(c.image)}" alt="${c.name}" class="card-img" ${imgFallbackAttr(c.image)} onclick="openCollectionModal('${c.id}')" style="cursor:pointer;" />
                   <div class="card-body">
-                    <div class="card-meta">
-                      <span>${c.category}</span>
-                      <span>${c.subcategory}</span>
-                    </div>
+                    <div class="card-meta"><span>${c.category}</span><span>${c.subcategory}</span></div>
                     <h4 class="card-title">${c.name}</h4>
                     <p class="card-desc">${c.description}</p>
                     <div class="card-price">$${c.price.toFixed(2)}</div>
@@ -1132,8 +1006,7 @@
       const col = COLLECTIONS[activeCollectionId];
       const team = col && col.teams.find(t => t.id === teamId);
       if (!team || !Array.isArray(team.gallery) || !team.gallery.length) return;
-      const current = galleryIndexByTeam[teamId] || 0;
-      setGalleryPhoto(teamId, current + delta, event);
+      setGalleryPhoto(teamId, (galleryIndexByTeam[teamId] || 0) + delta, event);
     }
 
     function getVariantKey(col, team) {
@@ -1236,7 +1109,7 @@
              </div>`
           : "";
 
-        const activeGalleryIdx = ((galleryIndexByTeam[team.id] || 0) % (team.gallery ? team.gallery.length : 1) + (team.gallery ? team.gallery.length : 1)) % (team.gallery ? team.gallery.length : 1);
+        const activeGalleryIdx = team.gallery ? (((galleryIndexByTeam[team.id] || 0) % team.gallery.length) + team.gallery.length) % team.gallery.length : 0;
         const gallerySwitcherHtml = Array.isArray(team.gallery) && team.gallery.length > 1
           ? `<div class="photo-switcher" role="group" aria-label="Cambiar vista de ${team.name}">
                <button type="button" class="photo-switch-btn" onclick="stepGalleryPhoto('${team.id}', -1, event)" aria-label="Foto anterior">&#8249;</button>
@@ -1252,7 +1125,7 @@
         return `
           <div class="team-card ${teamTotalQty > 0 || team.id === selectedTeamId ? "selected" : ""}">
             <div class="team-card-top" onclick="pickTeam('${team.id}')">
-              <img src="${encodePath(imgSrc)}" alt="${team.name}${ver ? ` - ${ver.label}` : (galleryPhoto ? ` - ${galleryPhoto.label}` : "")}" ${imgFallbackAttr(imgSrc)} />
+              <img src="${encodePath(imgSrc)}" alt="${team.name}" ${imgFallbackAttr(imgSrc)} />
               <span class="team-name">${team.name}${ver ? ` · ${ver.label}` : ""}</span>
               <span class="team-price">$${team.price.toFixed(2)}</span>
               ${versionSelectorHtml}
@@ -1268,11 +1141,7 @@
       }).join("");
     }
 
-    function pickTeam(teamId) {
-      selectedTeamId = teamId;
-      renderLvbpTeamsGrid();
-      updateLvbpModalButton();
-    }
+    function pickTeam(teamId) { selectedTeamId = teamId; renderLvbpTeamsGrid(); updateLvbpModalButton(); }
 
     function addSelectedTeamsToCart() {
       const col = COLLECTIONS[activeCollectionId] || COLLECTIONS["franelas-lvbp"];
@@ -1287,16 +1156,9 @@
             if (qty > 0) {
               cart.push({
                 key: `single-${col.productId}-${team.id}-${ver.id}`,
-                productId: col.productId,
-                teamId: team.id,
-                versionId: ver.id,
-                versionLabel: ver.label,
-                name: `${team.name} (${ver.label})`,
-                category: "Textil",
-                subcategory: col.subcategory,
-                price: team.price,
-                qty,
-                note
+                productId: col.productId, teamId: team.id, versionId: ver.id, versionLabel: ver.label,
+                name: `${team.name} (${ver.label})`, category: col.category, subcategory: col.subcategory,
+                price: team.price, qty, note
               });
               addedCount += qty;
             }
@@ -1306,14 +1168,9 @@
           if (qty > 0) {
             cart.push({
               key: `single-${col.productId}-${team.id}`,
-              productId: col.productId,
-              teamId: team.id,
-              name: team.name,
-              category: "Textil",
-              subcategory: col.subcategory,
-              price: team.price,
-              qty,
-              note
+              productId: col.productId, teamId: team.id,
+              name: team.name, category: col.category, subcategory: col.subcategory,
+              price: team.price, qty, note
             });
             addedCount += qty;
           }
@@ -1354,12 +1211,10 @@
             </div>
           `;
         }).join("");
-
         checkout.style.display = "grid";
         refreshCartTotalsUi();
         await loadAutomatedEuroRate(false);
       }
-
       document.getElementById("cartModal").classList.add("open");
     }
 
@@ -1372,11 +1227,7 @@
       openCartModal();
     }
 
-    function removeCartItem(index) {
-      cart.splice(index, 1);
-      updateCartBadge();
-      openCartModal();
-    }
+    function removeCartItem(index) { cart.splice(index, 1); updateCartBadge(); openCartModal(); }
 
     function copyText(text, message) {
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast(message)).catch(() => fallbackCopy(text, message));
