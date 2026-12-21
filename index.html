@@ -391,7 +391,7 @@
           type="search"
           id="searchInput"
           class="input"
-          placeholder="Buscar colección o equipo (ej. Franelas LVBP, Gorras, Sudaderas, Champions, Suéteres...)"
+          placeholder="Buscar colección o diseño (ej. Franelas LVBP, StarWars, Gorras, Sudaderas, Suéteres...)"
           oninput="renderCatalog()"
         />
         <button class="btn btn-outline" onclick="resetFilters()">Limpiar</button>
@@ -408,11 +408,11 @@
     </section>
   </main>
 
-  <!-- Modal Colección LVBP -->
+  <!-- Modal Colección LVBP / Temática -->
   <div class="modal-backdrop" id="lvbpModal">
     <div class="modal">
       <div class="modal-head">
-        <h4 id="lvbpModalTitle">Colección LVBP</h4>
+        <h4 id="lvbpModalTitle">Colección</h4>
         <button class="close-btn" onclick="closeModal('lvbpModal')">&times;</button>
       </div>
 
@@ -522,10 +522,12 @@
   <script>
     const WHATSAPP_NUMBER = "584242132354";
     const FRANELA_LVBP_PRICE = 12.00;
+    const FRANELA_STARWARS_PRICE = 18.00;
     const SUDADERA_LVBP_PRICE = 12.00;
     const SUETER_LVBP_PRICE = 37.00;
     const RAW_BASE = "https://raw.githubusercontent.com/LaspierVen/Alto-criterio-Ven-Shop/main";
     const FRANELAS_LVBP_DIR = "Productos/Franelas/Franelas%20de%20la%20LVBP";
+    const FRANELAS_STARWARS_DIR = "Productos/Franelas/Franelas%20de%20Starwars";
     const SUDADERAS_LVBP_DIR = "Productos/Sudaderas/Sudaderas%20LVBP";
     const CHAMPIONS_VENEZUELA_DIR = "Productos/Sudaderas/Sudaderas%20Champions%20Venezuela%20LVBP";
     const SUETERES_LVBP_DIR = "Productos/Su%C3%A9teres/Su%C3%A9teres%20de%20la%20LVBP";
@@ -630,6 +632,18 @@
       { id: "tiburones", name: "Franela de Tiburones de la Guaira", price: FRANELA_LVBP_PRICE, image: `${FRANELAS_LVBP_DIR}/SAVE_20261015_100951.jpg` },
       { id: "aguilas", name: "Franela de Águilas del Zulia", price: FRANELA_LVBP_PRICE, image: `${FRANELAS_LVBP_DIR}/SAVE_20261015_100920.jpg` },
       { id: "bravos", name: "Franela de Bravos de Margarita", price: FRANELA_LVBP_PRICE, image: `${FRANELAS_LVBP_DIR}/SAVE_20261015_100925.jpg` }
+    ];
+
+    const STARWARS_FRANELAS_ITEMS = [
+      { id: "diseno-1", name: "Diseño 1 — Franelas de StarWars", price: FRANELA_STARWARS_PRICE, image: `${FRANELAS_STARWARS_DIR}/SAVE_20261220_013646.jpg` },
+      { id: "diseno-2", name: "Diseño 2 — Franelas de StarWars", price: FRANELA_STARWARS_PRICE, image: `${FRANELAS_STARWARS_DIR}/SAVE_20261220_013634.jpg` },
+      { id: "diseno-3", name: "Diseño 3 — Franelas de StarWars", price: FRANELA_STARWARS_PRICE, image: `${FRANELAS_STARWARS_DIR}/SAVE_20261220_013625.jpg` },
+      { id: "diseno-4", name: "Diseño 4 — Franelas de StarWars", price: FRANELA_STARWARS_PRICE, image: `${FRANELAS_STARWARS_DIR}/SAVE_20261220_013615.jpg` },
+      { id: "diseno-5", name: "Diseño 5 — Franelas de StarWars", price: FRANELA_STARWARS_PRICE, image: `${FRANELAS_STARWARS_DIR}/SAVE_20261220_013555.jpg` },
+      { id: "diseno-6", name: "Diseño 6 — Franelas de StarWars", price: FRANELA_STARWARS_PRICE, image: `${FRANELAS_STARWARS_DIR}/SAVE_20261220_013511.jpg` },
+      { id: "diseno-7", name: "Diseño 7 — Franelas de StarWars", price: FRANELA_STARWARS_PRICE, image: `${FRANELAS_STARWARS_DIR}/SAVE_20261220_013459.jpg` },
+      { id: "diseno-8", name: "Diseño 8 — Franelas de StarWars", price: FRANELA_STARWARS_PRICE, image: `${FRANELAS_STARWARS_DIR}/SAVE_20261220_013451.jpg` },
+      { id: "diseno-9", name: "Diseño 9 — Franelas de StarWars", price: FRANELA_STARWARS_PRICE, image: `${FRANELAS_STARWARS_DIR}/SAVE_20261220_013445.jpg` }
     ];
 
     const LVBP_GORRAS_TEAMS = [
@@ -751,6 +765,14 @@
         buttonLabel: "Ver los 8 equipos",
         teams: LVBP_FRANELAS_TEAMS
       },
+      "franelas-starwars": {
+        productId: "franelas-starwars",
+        subcategory: "Franelas",
+        title: `Franelas de StarWars — 9 diseños ($${FRANELA_STARWARS_PRICE.toFixed(2)})`,
+        labelPlural: "franela",
+        buttonLabel: "Ver los 9 diseños",
+        teams: STARWARS_FRANELAS_ITEMS
+      },
       "gorras-lvbp": {
         productId: "gorras-lvbp",
         subcategory: "Gorras",
@@ -794,6 +816,15 @@
         price: FRANELA_LVBP_PRICE,
         image: `${FRANELAS_LVBP_DIR}/SAVE_20261015_100913.jpg`,
         description: "Colección con los 8 equipos de la LVBP."
+      },
+      {
+        id: "franelas-starwars",
+        name: "Franelas de StarWars",
+        category: "Textil",
+        subcategory: "Franelas",
+        price: FRANELA_STARWARS_PRICE,
+        image: `${FRANELAS_STARWARS_DIR}/SAVE_20261220_013646.jpg`,
+        description: "Colección temática con 9 diseños (Diseño 1 al Diseño 9)."
       },
       {
         id: "gorras-lvbp",
@@ -1186,7 +1217,7 @@
       const checkout = document.getElementById("checkoutSection");
 
       if (!cart.length) {
-        list.innerHTML = `<p style="color:var(--muted); text-align:center; padding:18px;">Tu carrito está vacío. Abre una colección y elige tus equipos.</p>`;
+        list.innerHTML = `<p style="color:var(--muted); text-align:center; padding:18px;">Tu carrito está vacío. Abre una colección y elige tus diseños.</p>`;
         checkout.style.display = "none";
       } else {
         list.innerHTML = cart.map((item, idx) => {
