@@ -482,6 +482,15 @@
           <p class="pm-note">Sincronizado con <code>tasa.json</code> (referencia oficial Euro BCV: 1.011,447229 Bs.).</p>
         </div>
 
+        <div class="pm-box" id="paypalBox">
+          <strong style="font-size:0.95rem; color:var(--pm-text);">O paga con PayPal (USD):</strong>
+          <div id="paypal-button-container"></div>
+          <div id="paypalStatusMsg" class="pm-note" style="display:none; font-weight:700;"></div>
+          <p class="pm-note">
+            Verifica siempre el ID de transacción en tu panel de PayPal antes de despachar.
+          </p>
+        </div>
+
         <div class="variant-group">
           <label for="paymentRef">Número de referencia del Pago Móvil</label>
           <input type="text" id="paymentRef" class="input" placeholder="Ej. 001294857" />
@@ -642,6 +651,10 @@
     function moveBanner(step) { goToBanner(currentBannerIndex + step); }
 
     const PAGO_MOVIL_DATA = { banco: "(0102) Banco de Venezuela", cedula: "30565501", telefono: "04127794539" };
+
+    const PAYPAL_CLIENT_ID = "BAA4nFU_VNC-O3ADNL4qI5a1j69GZqGXigkq4N8CeINbI9NQwjO2CFJQSM4rRpY12qROZ6kw-M1kQs9DNY";
+    let paypalSdkPromise = null;
+    let lastPayPalPayment = null;
 
     const CATEGORIES = {
       "Todos": [],
@@ -916,6 +929,111 @@
       if (notifyUser) showToast("No se pudo leer tasa.json; usando respaldo BCV");
     }
 
+    function loadPayPalSdk() {
+      if (window.paypal && window.paypal.Buttons) return Promise.resolve(window.paypal);
+      if (paypalSdkPromise) return paypalSdkPromise;
+
+      paypalSdkPromise = new Promise((resolve, reject) => {
+        const existing = document.querySelector('script[data-paypal-sdk="true"]');
+        if (existing) {
+          existing.addEventListener("load", () => resolve(window.paypal));
+          existing.addEventListener("error", () => reject(new Error("No se pudo cargar PayPal SDK")));
+          return;
+        }
+
+        const script = document.createElement("script");
+        script.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(PAYPAL_CLIENT_ID)}&currency=USD&intent=capture`;
+        script.async = true;
+        script.dataset.paypalSdk = "true";
+        script.onload = () => (window.paypal ? resolve(window.paypal) : reject(new Error("PayPal SDK no disponible")));
+        script.onerror = () => {
+          paypalSdkPromise = null;
+          reject(new Error("Error de red al cargar PayPal SDK"));
+        };
+        document.head.appendChild(script);
+      });
+
+      return paypalSdkPromise;
+    }
+
+    function renderPayPalStatusUi() {
+      const el = document.getElementById("paypalStatusMsg");
+      if (!el) return;
+      if (!lastPayPalPayment) {
+        el.style.display = "none";
+        el.textContent = "";
+        return;
+      }
+      el.style.display = "block";
+      el.textContent = `Pago PayPal ${lastPayPalPayment.status}: ID ${lastPayPalPayment.id} ($${lastPayPalPayment.amountUsd})`;
+    }
+
+    async function renderPayPalButtons() {
+      const container = document.getElementById("paypal-button-container");
+      if (!container) return;
+
+      const totalUsd = getCartTotalUsd();
+      renderPayPalStatusUi();
+
+      if (!cart.length || totalUsd <= 0) {
+        container.innerHTML = "";
+        return;
+      }
+
+      container.innerHTML = `<span class="pm-note">Cargando botones de PayPal...</span>`;
+
+      try {
+        const paypal = await loadPayPalSdk();
+        const currentTotal = getCartTotalUsd();
+        if (!cart.length || currentTotal <= 0) {
+          container.innerHTML = "";
+          return;
+        }
+
+        container.innerHTML = "";
+        await paypal.Buttons({
+          style: { layout: "vertical", color: "gold", shape: "rect", label: "paypal" },
+          createOrder: (data, actions) => {
+            const amount = getCartTotalUsd().toFixed(2);
+            return actions.order.create({
+              purchase_units: [{
+                description: "Pedido Alto Criterio Shop",
+                amount: { currency_code: "USD", value: amount }
+              }]
+            });
+          },
+          onApprove: async (data, actions) => {
+            const details = await actions.order.capture();
+            const txId = details.id || data.orderID || "SIN_ID";
+            const payerEmail = (details.payer && details.payer.email_address) || "";
+            const captureAmount =
+              details.purchase_units?.[0]?.payments?.captures?.[0]?.amount?.value ||
+              getCartTotalUsd().toFixed(2);
+
+            lastPayPalPayment = {
+              id: txId,
+              status: details.status || "COMPLETED",
+              payerEmail,
+              amountUsd: Number(captureAmount).toFixed(2)
+            };
+
+            renderPayPalStatusUi();
+            showToast(`Pago PayPal aprobado (ID: ${txId})`);
+          },
+          onCancel: () => {
+            showToast("Pago con PayPal cancelado");
+          },
+          onError: (err) => {
+            console.error("PayPal error:", err);
+            showToast("No se pudo completar el pago con PayPal. Intenta de nuevo.");
+          }
+        }).render("#paypal-button-container");
+      } catch (err) {
+        console.error(err);
+        container.innerHTML = `<span class="pm-note">No se pudo cargar PayPal en este momento. Puedes pagar por Pago Móvil o reintentar.</span>`;
+      }
+    }
+
     function renderCategoryBars() {
       const mainBar = document.getElementById("mainCategoryBar");
       mainBar.innerHTML = Object.keys(CATEGORIES).map(cat => `
@@ -1177,6 +1295,7 @@
         }
       });
 
+      lastPayPalPayment = null;
       updateCartBadge();
       closeModal("lvbpModal");
       showToast(addedCount > 0 ? `Carrito actualizado (${addedCount} ${col.labelPlural}${addedCount === 1 ? "" : "s"})` : "Selección vacía");
@@ -1214,6 +1333,7 @@
         checkout.style.display = "grid";
         refreshCartTotalsUi();
         await loadAutomatedEuroRate(false);
+        await renderPayPalButtons();
       }
       document.getElementById("cartModal").classList.add("open");
     }
@@ -1223,11 +1343,17 @@
       const nextQty = Number(cart[index].qty || 1) + delta;
       if (nextQty <= 0) cart.splice(index, 1);
       else cart[index].qty = nextQty;
+      if (!cart.length) lastPayPalPayment = null;
       updateCartBadge();
       openCartModal();
     }
 
-    function removeCartItem(index) { cart.splice(index, 1); updateCartBadge(); openCartModal(); }
+    function removeCartItem(index) {
+      cart.splice(index, 1);
+      if (!cart.length) lastPayPalPayment = null;
+      updateCartBadge();
+      openCartModal();
+    }
 
     function copyText(text, message) {
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast(message)).catch(() => fallbackCopy(text, message));
@@ -1284,7 +1410,7 @@
       else { userBtn.textContent = "Registrarse"; logoutBtn.style.display = "none"; }
     }
 
-    function logoutSession() { currentUser = null; cart = []; modalQuantities = {}; updateUserHeader(); updateCartBadge(); showToast("Sesión cerrada y datos limpiados"); }
+    function logoutSession() { currentUser = null; cart = []; modalQuantities = {}; lastPayPalPayment = null; updateUserHeader(); updateCartBadge(); showToast("Sesión cerrada y datos limpiados"); }
 
     function sendOrderToWhatsApp() {
       if (!cart.length) return;
@@ -1294,6 +1420,20 @@
       const totalBs = formatBs(getCartTotalBs());
       const itemsText = cart.map((item, i) => `${i + 1}. ${Number(item.qty || 1)}x ${item.name} — $${(Number(item.price || 0) * Number(item.qty || 1)).toFixed(2)}${item.note ? ` [Nota: ${item.note}]` : ""}`).join("\n");
 
+      const paymentLines = lastPayPalPayment
+        ? [
+            "*Método:* PayPal (USD)",
+            `• ID Transacción: ${lastPayPalPayment.id}`,
+            `• Estado: ${lastPayPalPayment.status}`,
+            `• Monto capturado: $${lastPayPalPayment.amountUsd}`,
+            lastPayPalPayment.payerEmail ? `• Pagador: ${lastPayPalPayment.payerEmail}` : null
+          ].filter(Boolean)
+        : [
+            "*Método:* Pago Móvil (Banco de Venezuela)",
+            `• Referencia: ${ref}`,
+            `• Comprobante: ${receiptFileName || "Adjuntar captura en este chat"}`
+          ];
+
       openWhatsAppWithMessage([
         "*NUEVO PEDIDO — ALTO CRITERIO SHOP*", "", "*Cliente:*",
         `• Nombre: ${currentUser.name}`, `• Teléfono: ${currentUser.phone}`, `• Ciudad/Zona: ${currentUser.city}`,
@@ -1301,9 +1441,7 @@
         `*Total a pagar (Bs.):* ${totalBs}`,
         `*Tasa Euro BCV aplicada:* ${Number(EUR_RATE_BS).toLocaleString("es-VE", { minimumFractionDigits: 2, maximumFractionDigits: 8 })} Bs.`,
         `*Subtotal USD:* ${totalUsd}`,
-        "*Método:* Pago Móvil (Banco de Venezuela)",
-        `• Referencia: ${ref}`,
-        `• Comprobante: ${receiptFileName || "Adjuntar captura en este chat"}`
+        ...paymentLines
       ].join("\n"));
     }
 
