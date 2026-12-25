@@ -448,7 +448,7 @@
   <div class="modal-backdrop" id="cartModal">
     <div class="modal">
       <div class="modal-head">
-        <h4>Tu carrito y Pago Móvil</h4>
+        <h4>Tu carrito, Pago Móvil y Binance</h4>
         <button class="close-btn" onclick="closeModal('cartModal')">&times;</button>
       </div>
 
@@ -482,18 +482,30 @@
           <p class="pm-note">Sincronizado con <code>tasa.json</code> (referencia oficial Euro BCV: 1.011,447229 Bs.).</p>
         </div>
 
-        <div class="pm-box" id="paypalBox">
-          <strong style="font-size:0.95rem; color:var(--pm-text);">O paga con PayPal (USD):</strong>
-          <div id="paypal-button-container"></div>
-          <div id="paypalStatusMsg" class="pm-note" style="display:none; font-weight:700;"></div>
+        <div class="pm-box" id="binanceBox">
+          <strong style="font-size:0.95rem; color:var(--pm-text);">O paga con Binance Pay / ID (USD):</strong>
+          <div class="pm-summary">
+            <div><strong>Usuario:</strong> Diiana_clp</div>
+            <div><strong>Binance ID:</strong> 1261568734</div>
+            <div class="pm-bs-highlight">Monto: <span id="binanceAmountUsdLabel">$0.00 USD</span></div>
+          </div>
+          <button type="button" class="btn btn-accent pm-copy-single" onclick="copyFullBinance()">Copiar ID y monto de Binance</button>
           <p class="pm-note">
-            Verifica siempre el ID de transacción en tu panel de PayPal antes de despachar.
+            La app de Binance no permite fijar el monto por enlace desde GitHub Pages; el cliente pega el ID y el monto copiado. Verifica siempre el ingreso en Binance antes de despachar.
           </p>
         </div>
 
         <div class="variant-group">
-          <label for="paymentRef">Número de referencia del Pago Móvil</label>
-          <input type="text" id="paymentRef" class="input" placeholder="Ej. 001294857" />
+          <label for="paymentMethod">Método de pago utilizado</label>
+          <select id="paymentMethod" class="input">
+            <option value="Pago Móvil">Pago Móvil (Banco Digital de los Trabajadores)</option>
+            <option value="Binance">Binance Pay / ID (1261568734)</option>
+          </select>
+        </div>
+
+        <div class="variant-group">
+          <label for="paymentRef">Número de referencia (Pago Móvil) o ID de orden/transacción (Binance)</label>
+          <input type="text" id="paymentRef" class="input" placeholder="Ej. 001294857 o ID de Binance" />
         </div>
 
         <div class="variant-group">
@@ -656,9 +668,10 @@
       telefono: "04242132354"
     };
 
-    const PAYPAL_CLIENT_ID = "BAA4nFU_VNC-O3ADNL4qI5a1j69GZqGXigkq4N8CeINbI9NQwjO2CFJQSM4rRpY12qROZ6kw-M1kQs9DNY";
-    let paypalSdkPromise = null;
-    let lastPayPalPayment = null;
+    const BINANCE_PAY_DATA = {
+      usuario: "Diiana_clp",
+      binanceId: "1261568734"
+    };
 
     const CATEGORIES = {
       "Todos": [],
@@ -886,9 +899,11 @@
       const totalUsd = getCartTotalUsd();
       const totalBs = getCartTotalBs();
       const bsFormatted = formatBs(totalBs);
+      const usdFormatted = `$${totalUsd.toFixed(2)}`;
       document.getElementById("cartTotalBs").textContent = bsFormatted;
-      document.getElementById("cartTotalUsd").textContent = `$${totalUsd.toFixed(2)}`;
+      document.getElementById("cartTotalUsd").textContent = usdFormatted;
       document.getElementById("pmAmountBsLabel").textContent = bsFormatted;
+      document.getElementById("binanceAmountUsdLabel").textContent = `${usdFormatted} USD`;
       updateRateLabel();
     }
 
@@ -931,111 +946,6 @@
       if (document.getElementById("cartModal").classList.contains("open") && cart.length) refreshCartTotalsUi();
       else updateRateLabel();
       if (notifyUser) showToast("No se pudo leer tasa.json; usando respaldo BCV");
-    }
-
-    function loadPayPalSdk() {
-      if (window.paypal && window.paypal.Buttons) return Promise.resolve(window.paypal);
-      if (paypalSdkPromise) return paypalSdkPromise;
-
-      paypalSdkPromise = new Promise((resolve, reject) => {
-        const existing = document.querySelector('script[data-paypal-sdk="true"]');
-        if (existing) {
-          existing.addEventListener("load", () => resolve(window.paypal));
-          existing.addEventListener("error", () => reject(new Error("No se pudo cargar PayPal SDK")));
-          return;
-        }
-
-        const script = document.createElement("script");
-        script.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(PAYPAL_CLIENT_ID)}&currency=USD&intent=capture`;
-        script.async = true;
-        script.dataset.paypalSdk = "true";
-        script.onload = () => (window.paypal ? resolve(window.paypal) : reject(new Error("PayPal SDK no disponible")));
-        script.onerror = () => {
-          paypalSdkPromise = null;
-          reject(new Error("Error de red al cargar PayPal SDK"));
-        };
-        document.head.appendChild(script);
-      });
-
-      return paypalSdkPromise;
-    }
-
-    function renderPayPalStatusUi() {
-      const el = document.getElementById("paypalStatusMsg");
-      if (!el) return;
-      if (!lastPayPalPayment) {
-        el.style.display = "none";
-        el.textContent = "";
-        return;
-      }
-      el.style.display = "block";
-      el.textContent = `Pago PayPal ${lastPayPalPayment.status}: ID ${lastPayPalPayment.id} ($${lastPayPalPayment.amountUsd})`;
-    }
-
-    async function renderPayPalButtons() {
-      const container = document.getElementById("paypal-button-container");
-      if (!container) return;
-
-      const totalUsd = getCartTotalUsd();
-      renderPayPalStatusUi();
-
-      if (!cart.length || totalUsd <= 0) {
-        container.innerHTML = "";
-        return;
-      }
-
-      container.innerHTML = `<span class="pm-note">Cargando botones de PayPal...</span>`;
-
-      try {
-        const paypal = await loadPayPalSdk();
-        const currentTotal = getCartTotalUsd();
-        if (!cart.length || currentTotal <= 0) {
-          container.innerHTML = "";
-          return;
-        }
-
-        container.innerHTML = "";
-        await paypal.Buttons({
-          style: { layout: "vertical", color: "gold", shape: "rect", label: "paypal" },
-          createOrder: (data, actions) => {
-            const amount = getCartTotalUsd().toFixed(2);
-            return actions.order.create({
-              purchase_units: [{
-                description: "Pedido Alto Criterio Shop",
-                amount: { currency_code: "USD", value: amount }
-              }]
-            });
-          },
-          onApprove: async (data, actions) => {
-            const details = await actions.order.capture();
-            const txId = details.id || data.orderID || "SIN_ID";
-            const payerEmail = (details.payer && details.payer.email_address) || "";
-            const captureAmount =
-              details.purchase_units?.[0]?.payments?.captures?.[0]?.amount?.value ||
-              getCartTotalUsd().toFixed(2);
-
-            lastPayPalPayment = {
-              id: txId,
-              status: details.status || "COMPLETED",
-              payerEmail,
-              amountUsd: Number(captureAmount).toFixed(2)
-            };
-
-            renderPayPalStatusUi();
-            showToast(`Pago PayPal aprobado (ID: ${txId})`);
-          },
-          onCancel: () => {
-            showToast("Pago con PayPal cancelado");
-          },
-          onError: (err) => {
-            console.error("PayPal error:", err);
-            showToast("No se pudo completar el pago con PayPal. Intenta de nuevo.");
-          }
-        }).render("#paypal-button-container");
-      } catch (err) {
-        console.error(err);
-        container.innerHTML = `<span class="pm-note">No se pudo cargar PayPal en este momento. Puedes pagar por Pago Móvil o reintentar.</span>`;
-      }
     }
 
     function renderCategoryBars() {
@@ -1299,7 +1209,6 @@
         }
       });
 
-      lastPayPalPayment = null;
       updateCartBadge();
       closeModal("lvbpModal");
       showToast(addedCount > 0 ? `Carrito actualizado (${addedCount} ${col.labelPlural}${addedCount === 1 ? "" : "s"})` : "Selección vacía");
@@ -1337,7 +1246,6 @@
         checkout.style.display = "grid";
         refreshCartTotalsUi();
         await loadAutomatedEuroRate(false);
-        await renderPayPalButtons();
       }
       document.getElementById("cartModal").classList.add("open");
     }
@@ -1347,14 +1255,12 @@
       const nextQty = Number(cart[index].qty || 1) + delta;
       if (nextQty <= 0) cart.splice(index, 1);
       else cart[index].qty = nextQty;
-      if (!cart.length) lastPayPalPayment = null;
       updateCartBadge();
       openCartModal();
     }
 
     function removeCartItem(index) {
       cart.splice(index, 1);
-      if (!cart.length) lastPayPalPayment = null;
       updateCartBadge();
       openCartModal();
     }
@@ -1377,6 +1283,14 @@
     function copyFullPagoMovil() {
       const amountBs = formatBs(getCartTotalBs());
       copyText([`Banco: ${PAGO_MOVIL_DATA.banco}`, `Cédula: ${PAGO_MOVIL_DATA.cedula}`, `Teléfono: ${PAGO_MOVIL_DATA.telefono}`, `Monto: ${amountBs}`].join("\n"), "Todos los datos con monto en Bs. copiados");
+    }
+
+    function copyFullBinance() {
+      const amountUsd = getCartTotalUsd().toFixed(2);
+      copyText(
+        [`Método: Binance Pay / ID`, `Usuario: ${BINANCE_PAY_DATA.usuario}`, `Binance ID: ${BINANCE_PAY_DATA.binanceId}`, `Monto: $${amountUsd} USD`].join("\n"),
+        "ID y monto de Binance copiados"
+      );
     }
 
     function handleReceiptChange(event) {
@@ -1414,24 +1328,23 @@
       else { userBtn.textContent = "Registrarse"; logoutBtn.style.display = "none"; }
     }
 
-    function logoutSession() { currentUser = null; cart = []; modalQuantities = {}; lastPayPalPayment = null; updateUserHeader(); updateCartBadge(); showToast("Sesión cerrada y datos limpiados"); }
+    function logoutSession() { currentUser = null; cart = []; modalQuantities = {}; updateUserHeader(); updateCartBadge(); showToast("Sesión cerrada y datos limpiados"); }
 
     function sendOrderToWhatsApp() {
       if (!cart.length) return;
       if (!currentUser) { closeModal("cartModal"); openRegisterModal(); showToast("Primero completa tu registro para enviar el pedido"); return; }
+      const method = document.getElementById("paymentMethod").value;
       const ref = document.getElementById("paymentRef").value.trim() || "Por indicar";
       const totalUsd = `$${getCartTotalUsd().toFixed(2)}`;
       const totalBs = formatBs(getCartTotalBs());
       const itemsText = cart.map((item, i) => `${i + 1}. ${Number(item.qty || 1)}x ${item.name} — $${(Number(item.price || 0) * Number(item.qty || 1)).toFixed(2)}${item.note ? ` [Nota: ${item.note}]` : ""}`).join("\n");
 
-      const paymentLines = lastPayPalPayment
+      const paymentLines = method === "Binance"
         ? [
-            "*Método:* PayPal (USD)",
-            `• ID Transacción: ${lastPayPalPayment.id}`,
-            `• Estado: ${lastPayPalPayment.status}`,
-            `• Monto capturado: $${lastPayPalPayment.amountUsd}`,
-            lastPayPalPayment.payerEmail ? `• Pagador: ${lastPayPalPayment.payerEmail}` : null
-          ].filter(Boolean)
+            `*Método:* Binance Pay / ID (${BINANCE_PAY_DATA.usuario} · ${BINANCE_PAY_DATA.binanceId})`,
+            `• ID Orden/Transacción: ${ref}`,
+            `• Comprobante: ${receiptFileName || "Adjuntar captura en este chat"}`
+          ]
         : [
             `*Método:* Pago Móvil (${PAGO_MOVIL_DATA.banco})`,
             `• Referencia: ${ref}`,
